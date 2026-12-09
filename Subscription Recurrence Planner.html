@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Subscription Recurrence Planner</title>
+<meta name="claude:search" content="Subscription billing planner. Enter a plan, start date, time zone and trial; it computes monthly, quarterly or annual charge dates with month-end, leap-year and DST rules, a 24-month cost forecast with mid-cycle proration, reminders, and an .ics calendar text validated by re-parsing. Similar to a billing schedule calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fafaf9;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--bd:#dedbd3;--ac:#2f6f5e;--bar:#4f7cac;--neg:#a33;--ok:#1f7a45;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171614;--fg:#ece9e2;--mut:#9a968c;--card:#211f1c;--bd:#37342f;--ac:#6fc2a8;--bar:#7aa7d6;--neg:#ee8d8d;--ok:#6fd49a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171614;--fg:#ece9e2;--mut:#9a968c;--card:#211f1c;--bd:#37342f;--ac:#6fc2a8;--bar:#7aa7d6;--neg:#ee8d8d;--ok:#6fd49a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:14px 18px;border-bottom:1px solid var(--bd)}h1{margin:0;font-size:18px}header p{margin:2px 0 0;color:var(--mut);font-size:12.5px}
+main{display:grid;grid-template-columns:320px 1fr;gap:14px;padding:14px;max-width:1200px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;min-width:0}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 0 6px}h2:first-child{margin-top:0}
+label{display:block;font-size:12px;color:var(--mut);margin:6px 0 2px}
+input,select,button,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:5px 7px;width:100%}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chk{display:flex;gap:6px;align-items:center;margin-top:8px;color:var(--fg)}.chk input{width:auto}
+button{width:auto;cursor:pointer;background:var(--ac);color:#fff;border-color:transparent}button.g{background:var(--bg);color:var(--fg);border-color:var(--bd)}
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}.tabs button{background:var(--bg);color:var(--fg);border-color:var(--bd)}.tabs button.on{background:var(--ac);color:#fff}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}.sum div{border:1px solid var(--bd);border-radius:8px;padding:7px 9px}.sum b{display:block;font-size:17px}.sum span{font-size:11.5px;color:var(--mut)}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:4px 7px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}th{color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}td.n,th.n{text-align:right}
+.neg{color:var(--neg)}.mut{color:var(--mut)}.err{color:var(--neg);margin-bottom:8px}.ok{color:var(--ok)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:150px;margin:10px 0 4px;border-bottom:1px solid var(--bd)}.chart i{flex:1;background:var(--bar);min-height:1px;border-radius:2px 2px 0 0}
+.lab{display:flex;gap:3px;font-size:9.5px;color:var(--mut)}.lab span{flex:1;text-align:center;overflow:hidden}
+textarea{height:240px;font:11.5px/1.35 ui-monospace,Menlo,monospace;white-space:pre}.pre{white-space:pre-wrap;font-size:12.5px}
+.chg{display:flex;justify-content:space-between;gap:6px;font-size:12px;padding:2px 0}.chg a{cursor:pointer;color:var(--neg)}
+.rules{font-size:12px;color:var(--mut)}.rules li{margin:2px 0}
+</style></head><body>
+<header><h1>Subscription Recurrence Planner</h1><p>Month-end, leap-year and DST-aware billing dates, trial conversion, proration, reminders and a validated .ics.</p></header>
+<main>
+<section class="card" id="form">
+<h2>Subscription</h2>
+<label>Name</label><input id="name" value="Streamly Pro">
+<div class="r2"><div><label>Price</label><input id="price" value="14.99" inputmode="decimal"></div><div><label>Currency symbol</label><input id="cur" value="$"></div></div>
+<div class="r2"><div><label>Cycle</label><select id="cycle"><option>Monthly</option><option>Quarterly</option><option>Annual</option></select></div>
+<div><label>Month-end rule</label><select id="rule"><option value="clamp">Clamp to last day</option><option value="roll">Roll to 1st of next</option></select></div></div>
+<div class="r2"><div><label>Start date</label><input id="start" type="date" value="2027-01-31"></div><div><label>Local time</label><input id="time" type="time" value="09:00"></div></div>
+<label>Time zone (IANA)</label><input id="tz" list="tzs" value="America/New_York"><datalist id="tzs"></datalist>
+<h2>Trial</h2>
+<div class="r2"><div><label>Trial days</label><input id="trial" type="number" min="0" max="365" value="0"></div><div class="chk"><input id="auto" type="checkbox" checked><span>Auto-convert to paid</span></div></div>
+<h2>Reminders (days before)</h2>
+<div class="r2"><div><label>Charges</label><input id="roff" value="7,1"></div><div><label>Trial end</label><input id="toff" value="3,1"></div></div>
+<div class="r2"><div><label>Time of day</label><input id="rtime" type="time" value="09:00"></div><div><label>Simulated now</label><input id="sim" type="datetime-local"></div></div>
+<h2>Plan changes</h2>
+<div id="chgs"></div>
+<div class="r2"><input id="cd" type="date"><input id="cp" placeholder="new price"></div>
+<div class="r2" style="margin-top:6px"><select id="cc"><option value="">same cycle</option><option>Monthly</option><option>Quarterly</option><option>Annual</option></select><button class="g" id="addc">Add change</button></div>
+<h2>Forecast</h2><label>From date (blank = start)</label><input id="from" type="date">
+</section>
+<section class="card">
+<div id="err" class="err"></div>
+<div class="tabs"><button data-t="f" class="on">24-month forecast</button><button data-t="r">Reminders</button><button data-t="i">.ics export</button><button data-t="u">Rules</button></div>
+<div id="t-f"></div>
+<div id="t-r" hidden><div class="sc"><table id="rt"></table></div><h2>Scheduler log</h2><div id="log" class="pre mut">Checks every 15 s against the real clock (or the simulated one).</div><p><button class="g" id="chk">Check now</button></p></div>
+<div id="t-i" hidden><p class="mut">Generated, then re-parsed by an independent parser and compared with the source schedule.</p><div id="vr" class="pre"></div><p><button id="cp2">Copy .ics</button> <button class="g" id="tamper">Tamper test</button> <span class="mut">(save the copied text as <code>subscriptions.ics</code>)</span></p><textarea id="ics" readonly spellcheck="false"></textarea></div>
+<div id="t-u" hidden><ul class="rules">
+<li><b>Anchor-based:</b> every date = anchor + n×cycle months, never stepped from the previous date. Jan 31 gives Feb 28, then Mar 31.</li>
+<li><b>Month-end:</b> clamp = last day of month; roll = 1st of the next month.</li>
+<li><b>Leap years:</b> an annual Feb 29 anchor lands on Feb 29 in leap years, else Feb 28 (clamp) or Mar 1 (roll).</li>
+<li><b>Time zones:</b> anchor is local wall time in an IANA zone. A DST gap time moves forward; a DST overlap uses the first occurrence.</li>
+<li><b>Trial:</b> converts on start + trial days, which becomes the billing anchor. With auto-convert off, the trial ends with no charge. A plan change on or before conversion just changes the first charge.</li>
+<li><b>Proration (days):</b> credit = old price × remaining/cycle days; same cycle: charge new price × remaining/cycle days, anchor kept. Cycle change: charge the new price in full and re-anchor to the change date. Credits carry forward against later charges.</li>
+<li><b>Reminders:</b> N days before at a local time; any that would fire at or after the event are dropped; those over 24 h overdue are reported missed.</li>
+<li><b>.ics:</b> explicit UTC events (RRULE cannot express clamping), absolute-time alarms, CRLF, 75-octet folding.</li></ul></div>
+</section></main>
+<script>
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),CN={1:'Monthly',3:'Quarterly',12:'Annual'},CM={Monthly:1,Quarterly:3,Annual:12};
+const dstr=d=>`${d.y}-${pad(d.m)}-${pad(d.d)}`,dn=d=>Date.UTC(d.y,d.m-1,d.d)/864e5;
+const fromDn=n=>{const t=new Date(n*864e5);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()}},addDays=(d,k)=>fromDn(dn(d)+k);
+const dim=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+function pd(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)throw Error('Enter a valid date');const d={y:+m[1],m:+m[2],d:+m[3]};if(dim(d.y,d.m)<d.d)throw Error('Invalid date '+s);return d}
+function nth(a,months,rule){const t=a.y*12+a.m-1+months,y=Math.floor(t/12),m=t%12+1,l=dim(y,m);
+ if(a.d<=l)return{d:{y,m,d:a.d},note:''};
+ if(rule==='clamp')return{d:{y,m,d:l},note:`month-end: day ${a.d} clamped to ${l}`};
+ const u=t+1;return{d:{y:Math.floor(u/12),m:u%12+1,d:1},note:`month-end: day ${a.d} rolled to the 1st`}}
+// ---- time zones ----
+const fc={};function off(ms,tz){const f=fc[tz]||(fc[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}));
+ const p={};for(const x of f.formatToParts(new Date(ms)))p[x.type]=+x.value;return Math.round((Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(ms/1000)*1000)/6e4)}
+function local(d,h,mi,tz){const g=Date.UTC(d.y,d.m-1,d.d,h,mi),os=[...new Set([off(g-864e5,tz),off(g+864e5,tz)])];
+ const c=os.map(o=>({o,t:g-o*6e4})).filter(x=>off(x.t,tz)===x.o);
+ if(!c.length)return{ms:g-off(g-864e5,tz)*6e4,st:'gap'};
+ if(c.length>1)return{ms:Math.min(...c.map(x=>x.t)),st:'ambiguous'};return{ms:c[0].t,st:'ok'}}
+const lstr=(ms,tz)=>{const o=off(ms,tz),t=new Date(ms+o*6e4).toISOString();const a=Math.abs(o);return t.slice(0,10)+' '+t.slice(11,16)+` (UTC${o<0?'-':'+'}${Math.floor(a/60)}${a%60?':'+pad(a%60):''})`};
+// ---- ledger ----
+const TS='Trial start',TE='Trial end',CV='Trial → paid',RN='Charge',CR='Credit',PC='Plan change';
+function build(S,until){const rows=[],U=dn(until),f=c=>fm(S.cur,c);
+ const st=d=>{const r=local(d,S.h,S.mi,S.tz);return{ms:r.ms,note:r.st==='gap'?'DST gap: shifted forward':r.st==='ambiguous'?'DST overlap: first occurrence':''}};
+ const add=(t,d,kind,desc,amt)=>rows.push({ms:t.ms,dd:dn(d),kind,desc,amt,applied:0,cash:0,bal:0,note:t.note});
+ if(S.trial>0)add(st(S.start),S.start,TS,`Free trial starts (${S.trial} days)`,0);
+ const conv=addDays(S.start,S.trial),ch=[...S.changes].sort((a,b)=>dn(a.on)-dn(b.on));let price=S.price,cy=S.cycle,ci=0;
+ while(ci<ch.length&&dn(ch[ci].on)<=dn(conv)){price=ch[ci].price;cy=ch[ci].cycle||cy;ci++}
+ if(S.trial>0&&!S.auto){if(dn(conv)<U)add(st(conv),conv,TE,'Trial ends: no auto-conversion, no charge',0);return credits(rows)}
+ let a=conv,k=0;
+ for(;;){const n=nth(a,k*cy,S.rule),t=local(n.d,S.h,S.mi,S.tz),nd=dn(n.d);
+  if(ci<ch.length&&dn(ch[ci].on)<nd){const c=ch[ci++];if(dn(c.on)>=U)break;
+   const ps=dn(nth(a,(k-1)*cy,S.rule).d),cd=nd-ps,rem=Math.max(0,Math.min(nd-dn(c.on),cd)),ncy=c.cycle||cy;
+   if(ncy===cy&&c.price===price)continue;
+   const t0=st(c.on),old=Math.round(price*rem/cd),tag=`${rem}/${cd} days`;
+   if(old>0)add(t0,c.on,CR,`Credit: unused ${CN[cy].toLowerCase()} plan ${f(price)} (${tag})`,-old);
+   if(ncy!==cy){add(t0,c.on,PC,`Switch to ${CN[ncy].toLowerCase()} ${f(c.price)}; new cycle starts ${dstr(c.on)}`,c.price);a=c.on;cy=ncy;k=1}
+   else add(t0,c.on,PC,`Prorated new price ${f(c.price)} (${tag})`,Math.round(c.price*rem/cd));
+   price=c.price;continue}
+  if(nd>=U)break;
+  const end=dstr(nth(a,(k+1)*cy,S.rule).d),note=[n.note,t.st==='gap'?'DST gap: shifted forward':t.st==='ambiguous'?'DST overlap: first occurrence':''].filter(Boolean).join('; ');
+  const [kind,desc]=k===0&&S.trial>0?[CV,`Trial converts to paid (${CN[cy].toLowerCase()}, to ${end})`]:k===0?[RN,`Initial ${CN[cy].toLowerCase()} charge (to ${end})`]:[RN,`${CN[cy]} charge (period ${dstr(n.d)} to ${end})`];
+  add({ms:t.ms,note},n.d,kind,desc,price);k++}
+ return credits(rows)}
+function credits(rows){let b=0;for(const r of rows){if(r.amt<0){b-=r.amt}else if(r.amt>0){const ap=Math.min(b,r.amt);b-=ap;r.applied=ap;r.cash=r.amt-ap}r.bal=b}return rows}
+function forecast(S,start,months){const end=nth(start,months,'clamp').d,all=build(S,end),s0=dn(start),e0=dn(end),rows=all.filter(r=>r.dd>=s0&&r.dd<e0),bk=[];
+ for(let i=0;i<months;i++){const s=dn(nth(start,i,'clamp').d),e=dn(nth(start,i+1,'clamp').d);bk.push({s,e,t:rows.filter(r=>r.dd>=s&&r.dd<e).reduce((x,r)=>x+r.cash,0)})}
+ return{rows,bk,total:rows.reduce((x,r)=>x+r.cash,0),left:all.length?all[all.length-1].bal:0,months,end}}
+const fm=(cur,c)=>(c<0?'-':'')+cur+(Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+// ---- reminders ----
+function plan(S,rows,R){const out=[],f=c=>fm(S.cur,c);
+ rows.forEach((r,i)=>{if(![TE,CV,RN].includes(r.kind))return;const offs=[...new Set(r.kind===RN?R.ren:R.tri)].sort((a,b)=>b-a);
+  for(const o of offs){const fire=local(addDays(fromDn(r.dd),-o),R.h,R.mi,S.tz).ms;if(fire>=r.ms)continue;
+   const w=o===0?'today':`in ${o} day${o===1?'':'s'}`,what=r.kind===TE?`trial ends ${w} (no charge)`:r.kind===CV?`trial ends ${w}; ${f(r.cash)} will be charged`:`${f(r.cash)} charge ${w}`;
+   out.push({fire,i,kind:r.kind,msg:`${S.name}: ${what} [${lstr(r.ms,S.tz)}]`})}});
+ return out.sort((a,b)=>a.fire-b.fire||a.i-b.i)}
+const GRACE=864e5,fired=new Set(),key=r=>r.fire+r.msg;
+const rstat=(r,now)=>fired.has(key(r))?'fired':r.fire<now-GRACE?'missed':r.fire<=now?'due':'pending';
+// ---- ICS ----
+const esc=s=>s.replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r\n|\r|\n/g,'\\n');
+function unesc(s){let o='';for(let i=0;i<s.length;i++){if(s[i]!=='\\'){o+=s[i];continue}const n=s[++i];if(n==null)throw Error('dangling backslash');if(n==='n'||n==='N')o+='\n';else if('\\;,'.includes(n))o+=n;else throw Error('bad escape \\'+n)}return o}
+const u8=c=>{const p=c.codePointAt(0);return p<128?1:p<2048?2:p<65536?3:4};
+function fold(l){if(new TextEncoder().encode(l).length<=75)return l;const o=[];let cur='',n=0;for(const c of l){if(n+u8(c)>75){o.push(cur);cur=' ';n=1}cur+=c;n+=u8(c)}o.push(cur);return o.join('\r\n')}
+const U=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g,'');
+function hash(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return((b>>>0).toString(16).padStart(8,'0')+(a>>>0).toString(16).padStart(8,'0'))}
+function events(S,rows,rems,now){const ev=[],used=new Set(),f=c=>fm(S.cur,c);
+ rows.forEach((r,i)=>{if(r.kind===TS||r.kind===CR)return;
+  const sm=r.kind===TE?`${S.name}: trial ends (no charge)`:r.kind===CV?`${S.name}: trial converts, charge ${f(r.cash)}`:r.kind===PC?`${S.name}: plan change charge ${f(r.cash)}`:`${S.name}: charge ${f(r.cash)}`;
+  const ds=[r.desc];if(r.applied)ds.push(`Gross ${f(r.amt)}, credit applied ${f(r.applied)}.`);if(r.note)ds.push(r.note+'.');ds.push(`Local time ${lstr(r.ms,S.tz)} ${S.tz}.`);
+  let uid=hash(`${S.name}|${S.start.y}${S.start.m}${S.start.d}|${r.kind}|${r.ms}|${r.desc}`)+'@subscription-planner';while(used.has(uid))uid=hash(uid+'+')+'@subscription-planner';used.add(uid);
+  ev.push({uid,ms:r.ms,sm,ds:ds.join(' '),al:rems.filter(x=>x.i===i&&x.fire>=now).map(x=>({ms:x.fire,tx:x.msg}))})});return ev}
+function buildICS(ev,cal,stamp){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Subscription Planner//Recurrence Engine 1.0//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+esc(cal)];
+ for(const e of ev){L.push('BEGIN:VEVENT','UID:'+e.uid,'DTSTAMP:'+U(stamp),'DTSTART:'+U(e.ms),'DTEND:'+U(e.ms+18e5),'SUMMARY:'+esc(e.sm),'DESCRIPTION:'+esc(e.ds),'TRANSP:TRANSPARENT');
+  for(const a of e.al)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(a.tx),'TRIGGER;VALUE=DATE-TIME:'+U(a.ms),'END:VALARM');L.push('END:VEVENT')}
+ L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n'}
+function splitQ(s,sep){const p=[];let c='',q=false;for(const ch of s){if(ch==='"'){q=!q;c+=ch}else if(ch===sep&&!q){p.push(c);c=''}else c+=ch}p.push(c);return p}
+function parseLine(l){let q=false,i=0;for(;i<l.length;i++){if(l[i]==='"')q=!q;else if(l[i]===':'&&!q)break}if(i>=l.length)throw Error('line without ":": '+l.slice(0,40));
+ const seg=splitQ(l.slice(0,i),';'),name=seg[0].toUpperCase();if(!/^[A-Z0-9-]+$/.test(name))throw Error('bad property name '+seg[0]);const params={};
+ for(const s of seg.slice(1)){const j=s.indexOf('=');if(j<0)throw Error('bad parameter '+s);params[s.slice(0,j).toUpperCase()]=s.slice(j+1).replace(/"/g,'')}return{name,params,value:l.slice(i+1)}}
+function parseICS(t){if(/\n/.test(t.replace(/\r\n/g,'')))throw Error('bare LF line ending');const ls=t.replace(/\r\n[ \t]/g,'').split('\r\n');if(ls[ls.length-1]==='')ls.pop();
+ const st=[];let root=null;for(const l of ls){if(!l)throw Error('blank line');const p=parseLine(l);
+  if(p.name==='BEGIN'){const c={name:p.value.toUpperCase(),props:[],kids:[]};if(st.length)st[st.length-1].kids.push(c);else if(root)throw Error('multiple top-level components');else root=c;st.push(c)}
+  else if(p.name==='END'){if(!st.length||st[st.length-1].name!==p.value.toUpperCase())throw Error('unbalanced END:'+p.value);st.pop()}
+  else{if(!st.length)throw Error('property outside component');st[st.length-1].props.push(p)}}
+ if(st.length)throw Error('unclosed '+st[st.length-1].name);if(!root||root.name!=='VCALENDAR')throw Error('top-level must be VCALENDAR');return root}
+function validate(text,exp){const P=[];let root;
+ for(const [i,l] of text.split('\r\n').entries())if(new TextEncoder().encode(l).length>75)P.push(`line ${i+1} exceeds 75 octets`);
+ try{root=parseICS(text)}catch(e){return{ok:false,P:[...P,'parse error: '+e.message],ne:0,na:0}}
+ const one=(c,n)=>{const a=c.props.filter(p=>p.name===n);if(a.length!==1){P.push(`${c.name}: expected one ${n}, found ${a.length}`);return null}return a[0]};
+ const utc=p=>{if(!p)return null;const m=/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/.exec(p.value);if(!m){P.push('bad UTC date-time '+p.value);return null}return Date.UTC(m[1],m[2]-1,m[3],m[4],m[5],m[6])};
+ const tx=p=>{if(!p)return null;try{return unesc(p.value)}catch(e){P.push(p.name+': '+e.message);return null}};
+ const v=one(root,'VERSION');if(v&&v.value!=='2.0')P.push('VERSION must be 2.0');one(root,'PRODID');
+ const got=new Map();let na=0;
+ for(const e of root.kids){if(e.name!=='VEVENT'){P.push('unexpected component '+e.name);continue}
+  const uid=one(e,'UID');utc(one(e,'DTSTAMP'));const s=utc(one(e,'DTSTART')),en=utc(one(e,'DTEND')),sm=tx(one(e,'SUMMARY')),ds=tx(one(e,'DESCRIPTION'));
+  if(s!=null&&en!=null&&en<=s)P.push('DTEND not after DTSTART');const al=[];
+  for(const a of e.kids){if(a.name!=='VALARM'){P.push('unexpected component '+a.name);continue}na++;const ac=one(a,'ACTION');if(ac&&ac.value!=='DISPLAY')P.push('ACTION must be DISPLAY');
+   const tp=one(a,'TRIGGER');if(tp&&tp.params.VALUE!=='DATE-TIME')P.push('TRIGGER must be VALUE=DATE-TIME');const tr=utc(tp);if(tr!=null&&s!=null&&tr>s)P.push('alarm fires after event');al.push([tr,tx(one(a,'DESCRIPTION'))])}
+  if(!uid)continue;if(got.has(uid.value))P.push('duplicate UID '+uid.value);got.set(uid.value,{s,en,sm,ds,al:al.sort((x,y)=>x[0]-y[0]||String(x[1]).localeCompare(y[1]))})}
+ const ex=new Map(exp.map(e=>[e.uid,e]));
+ for(const u of ex.keys())if(!got.has(u))P.push('missing event '+u);for(const u of got.keys())if(!ex.has(u))P.push('unexpected event '+u);
+ for(const [u,e] of ex){const g=got.get(u);if(!g)continue;const s0=Math.floor(e.ms/1000)*1000;
+  if(g.s!==s0)P.push(`${u}: DTSTART differs`);if(g.en-g.s!==18e5)P.push(`${u}: duration differs`);if(g.sm!==e.sm)P.push(`${u}: SUMMARY differs`);if(g.ds!==e.ds)P.push(`${u}: DESCRIPTION differs`);
+  const w=e.al.map(a=>[Math.floor(a.ms/1000)*1000,a.tx]).sort((x,y)=>x[0]-y[0]||x[1].localeCompare(y[1]));if(JSON.stringify(g.al)!==JSON.stringify(w))P.push(`${u}: alarms differ`)}
+ return{ok:!P.length,P,ne:got.size,na}}
+// ---- UI ----
+let changes=[{on:{y:2027,m:3,d:10},price:2999,cycle:null}],st={};
+const num=(v,l)=>{const x=parseFloat(String(v).replace(/,/g,''));if(!isFinite(x)||x<0)throw Error(l+' must be a non-negative number');return Math.round(x*100)};
+const tm=v=>{const m=/^(\d{2}):(\d{2})$/.exec(v||'');if(!m)throw Error('Enter a valid time');return[+m[1],+m[2]]};
+const offs=(v,l)=>v.split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const n=+s;if(!Number.isInteger(n)||n<0||n>365)throw Error(l+': use whole days like 7,1');return n});
+function read(){const tz=$('#tz').value.trim();try{new Intl.DateTimeFormat('en-US',{timeZone:tz})}catch(e){throw Error(`Unknown time zone "${tz}"`)}
+ const [h,mi]=tm($('#time').value),[rh,rmi]=tm($('#rtime').value),price=num($('#price').value,'Price');if(price<=0)throw Error('Price must be above zero');
+ const S={name:$('#name').value.trim()||'Subscription',price,cur:$('#cur').value||'$',cycle:CM[$('#cycle').value],rule:$('#rule').value,start:pd($('#start').value),h,mi,tz,trial:Math.max(0,Math.min(365,parseInt($('#trial').value)||0)),auto:$('#auto').checked,changes};
+ return{S,R:{ren:offs($('#roff').value,'Charge reminders'),tri:offs($('#toff').value,'Trial reminders'),h:rh,mi:rmi},from:$('#from').value?pd($('#from').value):S.start}}
+const nowMs=S=>{const s=$('#sim').value;if(!s)return Date.now();const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s);return local({y:+m[1],m:+m[2],d:+m[3]},+m[4],+m[5],S.tz).ms};
+function esch(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])}
+function run(){$('#err').textContent='';let x;try{x=read()}catch(e){$('#err').textContent=e.message;return}
+ const{S,R,from}=x,F=forecast(S,from,24),rems=plan(S,F.rows,R),f=c=>fm(S.cur,c);st={S,R,F,rems};
+ const charges=F.rows.filter(r=>r.cash>0).length,mx=Math.max(1,...F.bk.map(b=>b.t));
+ $('#t-f').innerHTML=`<div class="sum"><div><b>${f(F.total)}</b><span>24-month total</span></div><div><b>${f(Math.round(F.total/24))}</b><span>avg / month</span></div><div><b>${charges}</b><span>payments</span></div><div><b>${f(F.left)}</b><span>unused credit at end</span></div></div>
+ <div class="chart">${F.bk.map(b=>`<i style="height:${b.t/mx*100}%" title="${dstr(fromDn(b.s))}: ${f(b.t)}"></i>`).join('')}</div>
+ <div class="lab">${F.bk.map((b,i)=>`<span>${i%3===0?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][fromDn(b.s).m-1]+" '"+String(fromDn(b.s).y).slice(2):''}</span>`).join('')}</div>
+ <h2>Ledger</h2><div class="sc"><table><tr><th>When (local)</th><th>Event</th><th class="n">Amount</th><th class="n">Credit used</th><th class="n">Paid</th><th class="n">Credit bal.</th><th>Note</th></tr>
+ ${F.rows.map(r=>`<tr><td>${lstr(r.ms,S.tz)}</td><td title="${esch(r.desc)}">${r.kind}: <span class="mut">${esch(r.desc)}</span></td><td class="n ${r.amt<0?'neg':''}">${f(r.amt)}</td><td class="n">${r.applied?f(r.applied):''}</td><td class="n"><b>${f(r.cash)}</b></td><td class="n">${r.bal?f(r.bal):''}</td><td class="mut">${esch(r.note)}</td></tr>`).join('')||'<tr><td colspan="7">No events in the window.</td></tr>'}</table></div>
+ <h2>Monthly buckets</h2><div class="sc"><table><tr><th>Window start</th><th class="n">Cost</th><th class="n">Cumulative</th></tr>${(c=>F.bk.map(b=>`<tr><td>${dstr(fromDn(b.s))}</td><td class="n">${f(b.t)}</td><td class="n">${f(c+=b.t)}</td></tr>`).join(''))(0)}</table></div>`;
+ const ev=events(S,F.rows,rems,nowMs(S)),txt=buildICS(ev,S.name+' billing',new Date()),v=validate(txt,ev);st.ev=ev;st.txt=txt;$('#ics').value=txt;
+ $('#vr').innerHTML=v.ok?`<span class="ok">✔ VALID</span>: re-parsed ${v.ne} events and ${v.na} alarms; all match the source schedule.`:`<span class="neg">✘ INVALID</span><br>${v.P.map(esch).join('<br>')}`;
+ renderRem();
+ $('#chgs').innerHTML=changes.map((c,i)=>`<div class="chg"><span>${dstr(c.on)} → ${fm(S.cur,c.price)} ${c.cycle?CN[c.cycle]:''}</span><a data-i="${i}">remove</a></div>`).join('')||'<div class="mut" style="font-size:12px">None</div>'}
+function renderRem(){if(!st.S)return;const now=nowMs(st.S);$('#rt').innerHTML='<tr><th>Fires (local)</th><th>Status</th><th>Message</th></tr>'+(st.rems.map(r=>`<tr><td>${lstr(r.fire,st.S.tz)}</td><td>${rstat(r,now)}</td><td>${esch(r.msg)}</td></tr>`).join('')||'<tr><td colspan="3">No reminders.</td></tr>')}
+function tick(){if(!st.S)return;const now=nowMs(st.S),d=st.rems.filter(r=>rstat(r,now)==='due');
+ if(d.length){d.forEach(r=>fired.add(key(r)));$('#log').innerHTML=d.map(r=>`<div>🔔 ${esch(r.msg)}</div>`).join('')+$('#log').innerHTML}renderRem()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const t of['f','r','i','u'])$('#t-'+t).hidden=t!==b.dataset.t});
+$('#form').addEventListener('input',run);
+$('#addc').onclick=()=>{try{const on=pd($('#cd').value),price=num($('#cp').value,'New price');changes.push({on,price,cycle:$('#cc').value?CM[$('#cc').value]:null});$('#cd').value=$('#cp').value='';run()}catch(e){$('#err').textContent=e.message}};
+$('#chgs').onclick=e=>{if(e.target.dataset.i!=null){changes.splice(+e.target.dataset.i,1);run()}};
+$('#chk').onclick=tick;$('#cp2').onclick=()=>{const t=$('#ics');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}try{document.execCommand('copy')}catch(e){}};
+$('#tamper').onclick=()=>{const v=validate(st.txt.replace('DTSTART:20','DTSTART:21'),st.ev);$('#vr').innerHTML=`Tampered copy (one DTSTART year changed): <span class="${v.ok?'ok':'neg'}">${v.ok?'NOT detected':'✘ detected'}</span><br>${v.P.slice(0,3).map(esch).join('<br>')}<br><button class="g" onclick="run()">Restore report</button>`};
+try{$('#tzs').innerHTML=(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['UTC','America/New_York','Europe/London','Europe/Berlin','Asia/Kolkata','Asia/Tokyo','Australia/Sydney']).map(z=>`<option value="${z}">`).join('')}catch(e){}
+run();setInterval(tick,15000);
+</script></body></html>
