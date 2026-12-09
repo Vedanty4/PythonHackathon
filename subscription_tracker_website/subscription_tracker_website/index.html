@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SubTrack — Subscription Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">S</span><span>SubTrack</span></div>
+    <div class="side-label">WORKSPACE</div>
+    <button class="nav-item active" data-view="dashboard">▦ <span>Dashboard</span></button>
+    <button class="nav-item" data-view="subscriptions">▤ <span>Subscriptions</span></button>
+    <button class="nav-item" data-view="calendar">▣ <span>Renewal calendar</span></button>
+    <div class="sidebar-bottom">
+      <div class="profile-avatar">SO</div>
+      <div><strong>Student Org</strong><small>Workspace</small></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">STUDENT ORGANIZATION</div><h1 id="page-title">Dashboard</h1></div>
+      <button class="primary-btn" id="add-top">＋ Add subscription</button>
+    </header>
+
+    <section id="dashboard-view" class="view">
+      <div class="welcome-row">
+        <div><h2>Your subscriptions, under control.</h2><p>Track renewals, understand spending, and avoid surprise charges.</p></div>
+        <div class="date-pill" id="today-label"></div>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span>Total subscriptions</span><span class="stat-icon purple">▤</span></div><strong id="total-count">0</strong><small>Active entries tracked</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Monthly equivalent</span><span class="stat-icon blue">₹</span></div><strong id="monthly-total">₹0</strong><small>Estimated monthly spend</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Annualized cost</span><span class="stat-icon green">↗</span></div><strong id="annual-total">₹0</strong><small>Estimated yearly spend</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Renewing soon</span><span class="stat-icon orange">◷</span></div><strong id="upcoming-count">0</strong><small>Within the next 30 days</small></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel">
+          <div class="panel-heading"><div><h3>Upcoming renewals</h3><p>Subscriptions renewing in the next 30 days</p></div><button class="text-btn" data-goto="calendar">View calendar →</button></div>
+          <div id="upcoming-list" class="renewal-list"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h3>Spending overview</h3><p>Monthly equivalent by billing cycle</p></div></div>
+          <div class="spend-total" id="spend-total">₹0 <span>/ month</span></div>
+          <div class="bar-track"><div id="monthly-bar" class="bar monthly"></div></div>
+          <div class="legend"><span><i class="dot purple-dot"></i>Monthly plans</span><b id="monthly-plan-total">₹0</b></div>
+          <div class="legend"><span><i class="dot blue-dot"></i>Annual plans (monthly equivalent)</span><b id="annual-plan-monthly">₹0</b></div>
+          <div class="tip-box">💡 <span>Tip: Review upcoming renewals regularly to keep your team's software spending lean.</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="subscriptions-view" class="view hidden">
+      <div class="toolbar"><div><h2>All subscriptions</h2><p>Manage the tools your organization pays for.</p></div><input id="search-input" class="search" placeholder="⌕  Search subscriptions..."></div>
+      <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>SUBSCRIPTION</th><th>OWNER</th><th>COST</th><th>BILLING</th><th>NEXT RENEWAL</th><th>STATUS</th><th></th></tr></thead><tbody id="subscription-rows"></tbody></table></div><div id="empty-state" class="empty-state">No subscriptions yet. Add your first subscription to get started.</div></div>
+    </section>
+
+    <section id="calendar-view" class="view hidden">
+      <div class="toolbar"><div><h2>Renewal calendar</h2><p>Your upcoming subscription renewal dates.</p></div><button class="secondary-btn" id="export-btn">↓ Export CSV</button></div>
+      <div class="panel"><div class="panel-heading"><div><h3>Renewal schedule</h3><p>Sorted by next renewal date</p></div><label class="reminder-control">Remind within <input id="reminder-days" type="number" min="0" value="30"> days</label></div><div id="calendar-list" class="renewal-list"></div></div>
+    </section>
+    <footer>SubTrack <span>•</span> Subscription Renewal & Reminder Tracker</footer>
+  </main>
+
+  <div class="modal-backdrop hidden" id="modal">
+    <form class="modal" id="subscription-form">
+      <div class="modal-head"><div><div class="eyebrow">SUBSCRIPTION DETAILS</div><h2>Add subscription</h2></div><button type="button" class="close-btn" id="close-modal">×</button></div>
+      <label>Subscription name<input name="name" required placeholder="e.g. Canva Pro"></label>
+      <label>Owner<input name="owner" required placeholder="e.g. Design team"></label>
+      <div class="form-row"><label>Cost (₹)<input name="cost" type="number" min="0.01" step="0.01" required placeholder="499"></label><label>Billing cycle<select name="cycle"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label></div>
+      <label>Next renewal date<input name="renewal" type="date" required></label>
+      <p class="form-error" id="form-error"></p>
+      <div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal">Cancel</button><button class="primary-btn" type="submit">Save subscription</button></div>
+    </form>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
