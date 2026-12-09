@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SubTrack Pro — Subscription Billing & Renewal Manager</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--primary:#6658e8;--primary2:#5145cd;--bg:#f5f6fb;--card:#fff;--ink:#20233a;--muted:#8990a5;--line:#eceef5;--green:#159b70;--red:#df5968;--orange:#d88a2e;--shadow:0 6px 26px rgba(35,40,80,.05)}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer;border:0}.layout{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:248px;background:#fff;border-right:1px solid var(--line);padding:26px 17px;display:flex;flex-direction:column;z-index:5}.brand{display:flex;align-items:center;gap:11px;padding:0 10px;margin-bottom:38px}.brandmark{width:41px;height:41px;border-radius:13px;background:linear-gradient(135deg,#8a7ff7,#5145cd);color:white;display:grid;place-items:center;font-weight:800;font-size:20px}.brand h2{font-size:20px;letter-spacing:-1px}.brand h2 span{color:var(--primary)}.navlabel{font-size:10px;letter-spacing:1.5px;color:#a0a5b5;font-weight:800;padding:0 12px 10px}.nav{width:100%;text-align:left;padding:13px 14px;margin:3px 0;border-radius:10px;background:transparent;color:#81889d;font-size:12px;font-weight:650;display:flex;gap:12px;align-items:center}.nav:hover,.nav.active{background:#f0efff;color:var(--primary)}.nav .ico{width:20px;font-size:17px;text-align:center}.sidefoot{margin-top:auto;background:#f4f2ff;border-radius:13px;padding:15px;font-size:11px;color:#777b92;line-height:1.6}.sidefoot b{display:block;color:#35304f;margin-bottom:5px}.main{margin-left:248px;padding:30px 34px;max-width:1700px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:27px}.top h1{font-size:24px;letter-spacing:-1px}.top p{font-size:11px;color:var(--muted);margin-top:6px}.topright{display:flex;gap:10px;align-items:center}.datepill,.btn,.btn-primary,.btn-soft,.btn-danger{border-radius:9px;padding:11px 14px;font-size:11px;font-weight:700}.datepill{background:white;border:1px solid var(--line);color:#777d91}.btn-primary{background:var(--primary);color:white}.btn-primary:hover{background:var(--primary2)}.btn-soft{background:#f0efff;color:var(--primary)}.btn-danger{background:#fff0f1;color:var(--red)}.page{display:none;animation:fade .2s}.page.active{display:block}@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.stat,.card{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.stat{padding:19px}.stathead{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;margin-bottom:18px}.staticon{width:37px;height:37px;border-radius:11px;display:grid;place-items:center;font-size:17px}.purple{background:#efedff;color:#6658e8}.green{background:#e5f7ef;color:#159b70}.orange{background:#fff3e3;color:#d88a2e}.pink{background:#ffedf0;color:#df5968}.stat h2{font-size:24px;letter-spacing:-1px}.stat small{font-size:10px;color:var(--muted)}.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-bottom:17px}.card{padding:20px;min-width:0}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.cardhead h3{font-size:13px}.cardhead p{font-size:10px;color:var(--muted);margin-top:5px}.chart{height:205px;display:flex;align-items:end;gap:8px;padding:10px 3px 0;border-bottom:1px solid var(--line)}.barcol{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;min-width:0}.bararea{height:155px;width:100%;display:flex;align-items:end;justify-content:center}.bar{width:min(35px,75%);min-height:2px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#9188fa,#6256e6)}.barcol b{font-size:9px;color:#777}.barcol span{font-size:9px;color:var(--muted)}.renewals{display:flex;flex-direction:column;gap:11px}.renewal{display:flex;align-items:center;gap:10px;padding-bottom:11px;border-bottom:1px solid var(--line)}.renewal:last-child{border:0;padding:0}.serviceico{width:37px;height:37px;border-radius:11px;background:#f0efff;display:grid;place-items:center;flex-shrink:0}.rinfo{flex:1;min-width:0}.rinfo b{font-size:11px;display:block}.rinfo small{font-size:9px;color:var(--muted)}.rdate{text-align:right;font-size:10px;font-weight:700}.rdate small{display:block;color:var(--muted);font-weight:500;margin-top:4px}.tablecard{margin-top:17px}.tools{display:flex;gap:8px;flex-wrap:wrap}.field,.search{padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:white;outline:none;font-size:11px;color:var(--ink)}.field:focus,.search:focus{border-color:var(--primary)}.search{min-width:180px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:730px}th{text-align:left;padding:12px 10px;background:#fafbfe;color:#9399aa;font-size:9px;letter-spacing:.5px}td{padding:13px 10px;border-bottom:1px solid #f0f1f6;font-size:10px}td b{font-size:11px}.subname{font-weight:700;font-size:11px}.muted{color:var(--muted);font-size:9px;margin-top:4px}.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:750}.badge.green{background:#e7f7ef;color:#159b70}.badge.orange{background:#fff3df;color:#bd7d24}.badge.red{background:#ffebee;color:#d64e5d}.badge.blue{background:#efedff;color:#6658e8}.actions{display:flex;gap:5px}.tiny{padding:6px 8px;border-radius:6px;font-size:9px;font-weight:700;background:#f0efff;color:var(--primary)}.tiny.del{background:#fff0f1;color:var(--red)}.ownergrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ownercard{border:1px solid var(--line);border-radius:12px;padding:17px}.ownercard h4{font-size:11px;margin-bottom:12px}.ownercard h2{font-size:22px;color:var(--primary)}.ownercard p{font-size:9px;color:var(--muted);margin-top:6px}.forecast-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:15px}.mini{padding:15px;background:#fafaff;border:1px solid var(--line);border-radius:11px}.mini span{font-size:10px;color:var(--muted)}.mini b{display:block;font-size:19px;margin-top:7px}.notice{padding:11px 13px;border-radius:9px;background:#fff8e9;color:#94651d;font-size:10px;line-height:1.5;margin-bottom:14px}.empty{text-align:center;padding:28px;color:var(--muted);font-size:11px}.modalback{position:fixed;inset:0;background:#17192f77;backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:20;padding:14px}.modalback.show{display:flex}.modal{background:white;width:100%;max-width:570px;max-height:94vh;overflow:auto;border-radius:17px;padding:24px;box-shadow:0 20px 70px #0002}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modalhead h2{font-size:18px}.close{width:30px;height:30px;border-radius:8px;background:#f1f2f7;font-size:18px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fg{margin-bottom:12px}.fg.full{grid-column:1/-1}.fg label{display:block;font-size:10px;font-weight:700;margin-bottom:6px}.fg input,.fg select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:11px;outline:none;background:white}.modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:13px}.toast{position:fixed;right:22px;bottom:22px;background:#24243a;color:white;padding:13px 17px;border-radius:10px;font-size:11px;opacity:0;transform:translateY(10px);transition:.2s;z-index:40;pointer-events:none}.toast.show{opacity:1;transform:none}.hint{font-size:9px;color:var(--muted);line-height:1.5;margin-top:5px}.inlinecheck{display:flex;gap:8px;align-items:center;font-size:10px;color:#6f7589;margin-top:7px}.inlinecheck input{width:auto}.forecasttable td,.forecasttable th{white-space:nowrap}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.ownergrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:740px){.sidebar{width:64px;padding:20px 7px}.brand{justify-content:center;padding:0;margin-bottom:28px}.brand h2,.navlabel,.navtext,.sidefoot{display:none}.nav{justify-content:center;padding:13px 4px}.main{margin-left:64px;padding:20px 12px}.top{align-items:flex-start;flex-direction:column}.top h1{font-size:20px}.datepill{display:none}.stats{gap:8px}.stat{padding:13px}.stat h2{font-size:19px}.stathead{font-size:9px}.card{padding:14px}.ownergrid{grid-template-columns:1fr}.forecast-summary{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.fg.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><div class="brandmark">S</div><h2>Sub<span>Track</span></h2></div>
+  <div class="navlabel">WORKSPACE</div>
+  <button class="nav active" data-page="dashboard"><span class="ico">▦</span><span class="navtext">Dashboard</span></button>
+  <button class="nav" data-page="subscriptions"><span class="ico">◫</span><span class="navtext">Subscriptions</span></button>
+  <button class="nav" data-page="reminders"><span class="ico">♧</span><span class="navtext">Reminders</span></button>
+  <button class="nav" data-page="forecast"><span class="ico">▤</span><span class="navtext">24-Month Forecast</span></button>
+  <button class="nav" data-page="owners"><span class="ico">♙</span><span class="navtext">Owner Summary</span></button>
+  <button class="nav" data-page="calendar"><span class="ico">▣</span><span class="navtext">Calendar Export</span></button>
+  <div class="sidefoot"><b>Billing intelligence ✨</b>Renewal dates, trial conversions, proration and cost forecasting in one place.</div>
+</aside>
+<main class="main">
+<header class="top">
+ <div><h1 id="pageTitle">Dashboard Overview</h1><p id="pageSub">Your recurring payments, renewals and spending at a glance.</p></div>
+ <div class="topright"><div class="datepill" id="today"></div><button class="btn-primary" onclick="openModal()">＋ Add subscription</button></div>
+</header>
+
+<section class="page active" id="dashboard">
+ <div class="stats">
+  <div class="stat"><div class="stathead">Subscriptions <span class="staticon purple">▣</span></div><h2 id="statCount">0</h2><small>Tracked subscriptions</small></div>
+  <div class="stat"><div class="stathead">Monthly equivalent <span class="staticon green">₹</span></div><h2 id="statMonthly">₹0</h2><small>Normalized recurring cost</small></div>
+  <div class="stat"><div class="stathead">Annual equivalent <span class="staticon orange">↗</span></div><h2 id="statAnnual">₹0</h2><small>Estimated annual spend</small></div>
+  <div class="stat"><div class="stathead">Due in 7 days <span class="staticon pink">◷</span></div><h2 id="statDue">0</h2><small>Renewals and trial conversions</small></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><div class="cardhead"><div><h3>Monthly cost by billing cycle</h3><p>Monthly equivalent of your subscription costs</p></div></div><div class="chart" id="cycleChart"></div></div>
+  <div class="card"><div class="cardhead"><div><h3>Next events</h3><p>Renewals and trial conversions</p></div><button class="btn-soft" onclick="go('reminders')">View all</button></div><div class="renewals" id="nextEvents"></div></div>
+ </div>
+ <div class="card tablecard"><div class="cardhead"><div><h3>Recently added</h3><p>Your latest subscription records</p></div><button class="btn-soft" onclick="go('subscriptions')">View all</button></div><div class="tablewrap"><table><thead><tr><th>SUBSCRIPTION</th><th>OWNER</th><th>PRICE</th><th>PLAN / CYCLE</th><th>NEXT EVENT</th><th>STATUS</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="subscriptions">
+ <div class="card"><div class="cardhead"><div><h3>All subscriptions</h3><p>Manage billing cycles, trials, time zones and plan changes</p></div><div class="tools"><input class="search" id="search" placeholder="Search name or owner" oninput="renderSubscriptions()"><select class="field" id="filterCycle" onchange="renderSubscriptions()"><option value="">All cycles</option><option>Monthly</option><option>Quarterly</option><option>Annual</option></select></div></div><div class="tablewrap"><table><thead><tr><th>SUBSCRIPTION</th><th>OWNER</th><th>PRICE</th><th>CYCLE</th><th>NEXT EVENT</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="allRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="reminders">
+ <div class="card"><div class="cardhead"><div><h3>Reminder scheduler</h3><p>Browser reminders are checked while this page is open.</p></div><button class="btn-soft" onclick="requestNotifications()">Enable notifications</button></div>
+ <div class="notice">For reliable reminders, keep this app open in a browser. Browser notifications require permission. A static HTML page cannot guarantee background delivery after the browser is closed.</div>
+ <div class="tools" style="margin-bottom:15px"><label style="font-size:10px;align-self:center">Show events within</label><select class="field" id="reminderDays" onchange="renderReminders()"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></div>
+ <div class="tablewrap"><table><thead><tr><th>SUBSCRIPTION</th><th>OWNER</th><th>EVENT</th><th>DATE & TIME</th><th>REMINDER</th><th>STATUS</th></tr></thead><tbody id="reminderRows"></tbody></table></div>
+ </div>
+</section>
+
+<section class="page" id="forecast">
+ <div class="card">
+  <div class="cardhead"><div><h3>24-month cost forecast</h3><p>Projected cash outflow, trial conversions and plan-change adjustments</p></div><button class="btn-soft" onclick="exportForecast()">↓ Export CSV</button></div>
+  <div class="notice">Forecast assumptions: recurring charges occur on each subscription's local billing anniversary. Trial subscriptions begin charging on the trial conversion date. Mid-cycle plan changes generate a one-time prorated adjustment using remaining calendar seconds in the current billing period.</div>
+  <div class="forecast-summary"><div class="mini"><span>24-month projected total</span><b id="forecastTotal">₹0</b></div><div class="mini"><span>Average monthly outflow</span><b id="forecastAverage">₹0</b></div><div class="mini"><span>Plan adjustments</span><b id="forecastAdjustments">₹0</b></div></div>
+  <div class="tablewrap"><table class="forecasttable"><thead><tr><th>MONTH</th><th>RENEWAL CHARGES</th><th>TRIAL CONVERSIONS</th><th>PRORATION</th><th>PROJECTED TOTAL</th></tr></thead><tbody id="forecastRows"></tbody></table></div>
+ </div>
+</section>
+
+<section class="page" id="owners">
+ <div class="card"><div class="cardhead"><div><h3>Monthly cost by owner</h3><p>Owner names are grouped case-insensitively with extra spaces ignored</p></div></div><div class="ownergrid" id="ownerCards"></div></div>
+</section>
+
+<section class="page" id="calendar">
+ <div class="card"><div class="cardhead"><div><h3>Calendar export (.ics)</h3><p>Export renewal and trial-conversion events for your calendar app</p></div></div>
+ <div class="notice">The generated iCalendar file includes DTSTART, DTEND, UID, SUMMARY, DESCRIPTION and timezone-aware timestamps. The app re-parses the generated file and checks each event before allowing download.</div>
+ <div class="formgrid">
+  <div class="fg"><label>Export range</label><select id="icsRange"><option value="12">Next 12 months</option><option value="24" selected>Next 24 months</option><option value="36">Next 36 months</option></select></div>
+  <div class="fg"><label>Reminder alarm</label><select id="icsAlarm"><option value="15">15 minutes before</option><option value="60" selected>1 hour before</option><option value="1440">1 day before</option></select></div>
+ </div>
+ <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px"><button class="btn-primary" onclick="exportICS()">Validate & download .ics</button><button class="btn-soft" onclick="previewICS()">Preview event count</button></div>
+ <p class="hint" id="icsResult" style="margin-top:14px">No calendar export performed yet.</p>
+ </div>
+</section>
+</main>
+</div>
+
+<div class="modalback" id="modalBack">
+ <div class="modal">
+  <div class="modalhead"><h2 id="modalTitle">Add subscription</h2><button class="close" onclick="closeModal()">×</button></div>
+  <form id="subForm">
+   <input type="hidden" id="editId">
+   <div class="formgrid">
+    <div class="fg"><label>Subscription name *</label><input id="name" required maxlength="80" placeholder="e.g. Design Suite"></div>
+    <div class="fg"><label>Owner *</label><input id="owner" required maxlength="60" placeholder="e.g. Alex"></div>
+    <div class="fg"><label>Plan / amount per cycle (₹) *</label><input id="price" type="number" min="0" step=".01" required placeholder="999"></div>
+    <div class="fg"><label>Billing cycle *</label><select id="cycle"><option>Monthly</option><option>Quarterly</option><option>Annual</option></select></div>
+    <div class="fg"><label>Billing anchor date *</label><input id="startDate" type="date" required></div>
+    <div class="fg"><label>Billing time (local)</label><input id="billingTime" type="time" value="09:00" required></div>
+    <div class="fg full"><label>Time zone (IANA)</label><input id="timezone" list="zones" value="Asia/Kolkata" required><datalist id="zones"><option>Asia/Kolkata</option><option>UTC</option><option>America/New_York</option><option>America/Los_Angeles</option><option>Europe/London</option><option>Europe/Paris</option><option>Asia/Singapore</option><option>Asia/Dubai</option><option>Australia/Sydney</option></datalist><p class="hint">Use an IANA zone such as Asia/Kolkata or America/New_York. DST rules are read from the browser's Intl time-zone database.</p></div>
+    <div class="fg"><label>Subscription status</label><select id="status"><option value="paid">Paid / active</option><option value="trial">Free trial</option><option value="cancelled">Cancelled</option></select></div>
+    <div class="fg"><label>Trial converts on</label><input id="trialEnd" type="date"><p class="hint">Required when status is Free trial.</p></div>
+    <div class="fg"><label>Reminder lead time</label><select id="reminderLead"><option value="0">At event time</option><option value="15">15 minutes before</option><option value="60" selected>1 hour before</option><option value="1440">1 day before</option><option value="10080">1 week before</option></select></div>
+    <div class="fg"><label>Plan changes</label><button type="button" class="btn-soft" style="width:100%" onclick="openChangeModal()">＋ Schedule plan change</button><p class="hint" id="changeCount">No plan changes saved.</p></div>
+   </div>
+   <div class="modalactions"><button type="button" class="btn-soft" onclick="closeModal()">Cancel</button><button class="btn-primary" type="submit">Save subscription</button></div>
+  </form>
+ </div>
+</div>
+
+<div class="modalback" id="changeBack">
+ <div class="modal" style="max-width:420px">
+  <div class="modalhead"><h2>Schedule plan change</h2><button class="close" onclick="closeChangeModal()">×</button></div>
+  <div class="notice">Proration = (new price − old price) × unused fraction of current billing period. Positive values are additional charges; negative values are credits.</div>
+  <div class="fg"><label>Effective date</label><input id="changeDate" type="date"></div>
+  <div class="fg"><label>New amount per billing cycle (₹)</label><input id="changePrice" type="number" min="0" step=".01"></div>
+  <div class="modalactions"><button class="btn-soft" onclick="closeChangeModal()">Cancel</button><button class="btn-primary" onclick="savePlanChange()">Add change</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const KEY="subtrack_engine_v2";
+const MS_DAY=86400000;
+const INTERVAL={Monthly:1,Quarterly:3,Annual:12};
+let records=[];
+let toastTimer=null;
+let notificationLog=new Set();
+let pendingChanges=[];
+
+try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");records=Array.isArray(v)?v:[]}catch{records=[]}
+function persist(){localStorage.setItem(KEY,JSON.stringify(records))}
+function norm(s){return String(s||"").trim().toLocaleLowerCase().replace(/\s+/g," ")}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2})}
+function localDateString(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function parseISODate(s){const [y,m,d]=s.split("-").map(Number);return {year:y,month:m,day:d}}
+function validZone(zone){try{new Intl.DateTimeFormat("en-US",{timeZone:zone}).format();return true}catch{return false}}
+function zonedParts(epoch,zone){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(epoch));
+ const o={};for(const p of parts)if(p.type!=="literal")o[p.type]=Number(p.value);
+ if(o.hour===24)o.hour=0;return {year:o.year,month:o.month,day:o.day,hour:o.hour,minute:o.minute,second:o.second};
+}
+function zonedToEpoch(p,zone){
+ // Resolve a wall-clock time to UTC using Intl offsets. For ambiguous fall-back
+ // times the earlier matching instant is selected; nonexistent spring-forward
+ // times are advanced to the first representable local time.
+ const target=Date.UTC(p.year,p.month-1,p.day,p.hour||0,p.minute||0,p.second||0);
+ let guess=target;
+ for(let i=0;i<6;i++){
+  const q=zonedParts(guess,zone);
+  const represented=Date.UTC(q.year,q.month-1,q.day,q.hour,q.minute,q.second);
+  const diff=target-represented;
+  if(diff===0)return guess;
+  guess+=diff;
+ }
+ // DST gap fallback: advance minute-by-minute up to three hours.
+ for(let i=0;i<180;i++){
+  const q=zonedParts(guess+i*60000,zone);
+  if(q.year===p.year&&q.month===p.month&&q.day===p.day&&q.hour===p.hour&&q.minute>=p.minute)return guess+i*60000;
+ }
+ return guess;
+}
+function daysInMonth(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate()}
+function addCalendarMonths(p,months,anchorDay){
+ const index=(p.month-1)+months;
+ const year=p.year+Math.floor(index/12);
+ const month=((index%12)+12)%12+1;
+ return {year,month,day:Math.min(anchorDay,daysInMonth(year,month)),hour:p.hour||0,minute:p.minute||0,second:0};
+}
+function occurrence(item,n){
+ const zone=item.timezone||"UTC";
+ const baseDate=parseISODate(item.startDate);
+ const base={...baseDate,hour:Number((item.billingTime||"09:00").split(":")[0]),minute:Number((item.billingTime||"09:00").split(":")[1]),second:0};
+ const p=addCalendarMonths(base,n*INTERVAL[item.cycle],base.day);
+ return zonedToEpoch(p,zone);
+}
+function nextOccurrence(item,after=Date.now()){
+ let n=0,ts=occurrence(item,n);
+ while(ts<=after&&n<1200){n++;ts=occurrence(item,n)}
+ return ts;
+}
+function periodAround(item,epoch){
+ // Return previous/current billing boundary and next boundary around effective timestamp.
+ let n=0,cur=occurrence(item,0);
+ while(cur<=epoch&&n<1200){n++;cur=occurrence(item,n)}
+ const prev=occurrence(item,Math.max(0,n-1));
+ return {start:prev,end:cur};
+}
+function eventFor(item){
+ if(item.status==="cancelled")return null;
+ if(item.status==="trial"&&item.trialEnd){
+  const p=parseISODate(item.trialEnd),t=zonedToEpoch({...p,hour:Number((item.billingTime||"09:00").split(":")[0]),minute:Number((item.billingTime||"09:00").split(":")[1])},item.timezone||"UTC");
+  return {epoch:t,type:"Trial conversion"};
+ }
+ return {epoch:nextOccurrence(item),type:"Renewal"};
+}
+function monthlyEquivalent(item){return Number(item.price)/INTERVAL[item.cycle]}
+function statusFor(epoch){const d=Math.ceil((epoch-Date.now())/MS_DAY);return d<=0?{text:"Due",cls:"red"}:d<=7?{text:"Due soon",cls:"orange"}:{text:"Upcoming",cls:"green"}}
+function dateLabel(epoch,zone){return new Intl.DateTimeFormat("en-IN",{timeZone:zone||"UTC",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(epoch))}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2800)}
+function icon(name){const s=name.toLowerCase();if(s.includes("netflix"))return"🎬";if(s.includes("spotify"))return"🎵";if(s.includes("youtube"))return"▶️";if(s.includes("chatgpt"))return"🤖";if(s.includes("google"))return"🔍";if(s.includes("adobe"))return"🎨";if(s.includes("amazon"))return"📦";if(s.includes("apple"))return"🍎";return"💳"}
+function empty(cols,msg="No records found."){return `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`}
+function syncTrials(){
+ let changed=false;
+ for(const r of records){
+  if(r.status!=="trial"||!r.trialEnd)continue;
+  const p=parseISODate(r.trialEnd),at=zonedToEpoch({...p,hour:Number((r.billingTime||"09:00").split(":")[0]),minute:Number((r.billingTime||"09:00").split(":")[1]),second:0},r.timezone||"UTC");
+  if(at<=Date.now()){r.status="paid";r.startDate=r.trialEnd;r.trialEnd="";changed=true;}
+ }
+ if(changed)persist();
+}
+function eventRows(){
+ const out=[];
+ for(const r of records){const e=eventFor(r);if(e)out.push({...e,record:r})}
+ return out.sort((a,b)=>a.epoch-b.epoch)
+}
+function eventType(r){return r.status==="trial"?"Trial conversion":"Renewal"}
+function nextEventCell(r){const e=eventFor(r);return e?dateLabel(e.epoch,r.timezone):"—"}
+function badgeFor(r){if(r.status==="cancelled")return'<span class="badge red">Cancelled</span>';if(r.status==="trial")return'<span class="badge blue">Free trial</span>';const e=eventFor(r),s=statusFor(e.epoch);return `<span class="badge ${s.cls}">${s.text}</span>`}
+function row(r,actions=true){
+ const e=eventFor(r);
+ return `<tr><td><div class="subname">${icon(r.name)} ${escapeHTML(r.name)}</div><div class="muted">${escapeHTML(r.plan||"Standard plan")}</div></td><td>${escapeHTML(r.owner)}</td><td><b>${money(r.price)}</b></td><td>${r.cycle}</td><td>${e?dateLabel(e.epoch,r.timezone):"—"}</td><td>${badgeFor(r)}</td>${actions?`<td><div class="actions"><button class="tiny" onclick="editRecord('${r.id}')">Edit</button><button class="tiny" onclick="changeFromRow('${r.id}')">Change plan</button><button class="tiny del" onclick="removeRecord('${r.id}')">Delete</button></div></td>`:""}</tr>`;
+}
+function renderDashboard(){
+ const active=records.filter(r=>r.status!=="cancelled");
+ const monthly=active.reduce((s,r)=>s+monthlyEquivalent(r),0);
+ const due=eventRows().filter(e=>e.epoch-Date.now()<=7*MS_DAY&&e.epoch>=Date.now()-MS_DAY).length;
+ document.getElementById("statCount").textContent=records.length;
+ document.getElementById("statMonthly").textContent=money(monthly);
+ document.getElementById("statAnnual").textContent=money(monthly*12);
+ document.getElementById("statDue").textContent=due;
+ const cycleTotals={Monthly:0,Quarterly:0,Annual:0};
+ active.forEach(r=>cycleTotals[r.cycle]+=monthlyEquivalent(r));
+ const max=Math.max(1,...Object.values(cycleTotals));
+ document.getElementById("cycleChart").innerHTML=Object.entries(cycleTotals).map(([k,v])=>`<div class="barcol"><b>${money(v)}</b><div class="bararea"><div class="bar" style="height:${Math.max(2,v/max*145)}px"></div></div><span>${k}</span></div>`).join("");
+ const ev=eventRows().slice(0,5);
+ document.getElementById("nextEvents").innerHTML=ev.length?ev.map(e=>`<div class="renewal"><div class="serviceico">${icon(e.record.name)}</div><div class="rinfo"><b>${escapeHTML(e.record.name)}</b><small>${escapeHTML(e.record.owner)} · ${e.type}</small></div><div class="rdate">${dateLabel(e.epoch,e.record.timezone)}<small>${Math.max(0,Math.ceil((e.epoch-Date.now())/MS_DAY))} days</small></div></div>`).join(""):'<div class="empty">No upcoming events.</div>';
+ document.getElementById("recentRows").innerHTML=[...records].slice(-5).reverse().map(r=>row(r,false)).join("")||empty(6);
+}
+function renderSubscriptions(){
+ const q=norm(document.getElementById("search").value),cy=document.getElementById("filterCycle").value;
+ const list=records.filter(r=>(!q||norm(r.name).includes(q)||norm(r.owner).includes(q))&&(!cy||r.cycle===cy));
+ document.getElementById("allRows").innerHTML=list.map(r=>row(r,true)).join("")||empty(7);
+}
+function renderReminders(){
+ const days=Number(document.getElementById("reminderDays").value),now=Date.now();
+ const list=eventRows().filter(e=>e.epoch>=now-60000&&e.epoch<=now+days*MS_DAY);
+ document.getElementById("reminderRows").innerHTML=list.map(e=>`<tr><td><b>${icon(e.record.name)} ${escapeHTML(e.record.name)}</b></td><td>${escapeHTML(e.record.owner)}</td><td>${e.type}</td><td>${dateLabel(e.epoch,e.record.timezone)}</td><td>${e.record.reminderLead} min before</td><td>${badgeFor(e.record)}</td></tr>`).join("")||empty(6,"No events in this reminder window.");
+}
+function renderOwners(){
+ const owners={};
+ records.filter(r=>r.status!=="cancelled").forEach(r=>{const k=norm(r.owner);if(!owners[k])owners[k]={name:r.owner,cost:0,count:0};owners[k].cost+=monthlyEquivalent(r);owners[k].count++});
+ const list=Object.values(owners).sort((a,b)=>b.cost-a.cost);
+ document.getElementById("ownerCards").innerHTML=list.map(o=>`<div class="ownercard"><h4>👤 ${escapeHTML(o.name)}</h4><h2>${money(o.cost)}</h2><p>Monthly equivalent</p><p>${o.count} subscription(s)</p><p>Annual equivalent: ${money(o.cost*12)}</p></div>`).join("")||'<div class="empty">No owner data.</div>';
+}
+function renderAll(){renderDashboard();renderSubscriptions();renderReminders();renderOwners();renderForecast()}
+const pageMeta={dashboard:["Dashboard Overview","Your recurring payments, renewals and spending at a glance."],subscriptions:["Subscriptions","Manage billing cycles, trials, time zones and plan changes."],reminders:["Reminder scheduler","Upcoming renewals and trial-to-paid conversion events."],forecast:["24-month cost forecast","Project future subscription cash outflow and adjustments."],owners:["Owner Summary","Monthly subscription spending grouped by owner."],calendar:["Calendar export","Validate and export renewal events to an iCalendar file."]};
+function go(page){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.getElementById(page).classList.add("active");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.page===page));document.getElementById("pageTitle").textContent=pageMeta[page][0];document.getElementById("pageSub").textContent=pageMeta[page][1];if(page==="forecast")renderForecast()}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+function openModal(id=null){
+ pendingChanges=[];
+ document.getElementById("subForm").reset();document.getElementById("editId").value="";
+ document.getElementById("startDate").value=localDateString(new Date());
+ document.getElementById("billingTime").value="09:00";document.getElementById("timezone").value=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
+ document.getElementById("reminderLead").value="60";document.getElementById("modalTitle").textContent="Add subscription";document.getElementById("changeCount").textContent="No plan changes saved.";
+ if(id){const r=records.find(x=>x.id===id);if(!r)return;document.getElementById("editId").value=id;document.getElementById("name").value=r.name;document.getElementById("owner").value=r.owner;document.getElementById("price").value=r.price;document.getElementById("cycle").value=r.cycle;document.getElementById("startDate").value=r.startDate;document.getElementById("billingTime").value=r.billingTime;document.getElementById("timezone").value=r.timezone;document.getElementById("status").value=r.status;document.getElementById("trialEnd").value=r.trialEnd||"";document.getElementById("reminderLead").value=r.reminderLead;pendingChanges=JSON.parse(JSON.stringify(r.changes||[]));document.getElementById("modalTitle").textContent="Edit subscription";document.getElementById("changeCount").textContent=`${pendingChanges.length} plan change(s) saved.`}
+ document.getElementById("modalBack").classList.add("show");
+}
+function closeModal(){document.getElementById("modalBack").classList.remove("show")}
+function editRecord(id){openModal(id)}
+function removeRecord(id){const r=records.find(x=>x.id===id);if(!r||!confirm(`Delete ${r.name} for ${r.owner}?`))return;records=records.filter(x=>x.id!==id);persist();renderAll();toast("Subscription deleted")}
+function changeFromRow(id){openModal(id);setTimeout(openChangeModal,80)}
+function openChangeModal(){document.getElementById("changeDate").value=localDateString(new Date());document.getElementById("changePrice").value="";document.getElementById("changeBack").classList.add("show")}
+function closeChangeModal(){document.getElementById("changeBack").classList.remove("show")}
+function savePlanChange(){
+ const date=document.getElementById("changeDate").value,price=Number(document.getElementById("changePrice").value);
+ if(!date||!Number.isFinite(price)||price<0){toast("Enter a valid effective date and amount");return}
+ if(pendingChanges.some(c=>c.effectiveDate===date)){toast("A plan change already exists on this date");return}
+ pendingChanges.push({effectiveDate:date,newPrice:price});pendingChanges.sort((a,b)=>a.effectiveDate.localeCompare(b.effectiveDate));
+ document.getElementById("changeCount").textContent=`${pendingChanges.length} plan change(s) saved.`;closeChangeModal();toast("Plan change added");
+}
+document.getElementById("subForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const id=document.getElementById("editId").value;
+ const r={id:id||crypto.randomUUID(),name:document.getElementById("name").value.trim(),owner:document.getElementById("owner").value.trim(),price:Number(document.getElementById("price").value),cycle:document.getElementById("cycle").value,startDate:document.getElementById("startDate").value,billingTime:document.getElementById("billingTime").value,timezone:document.getElementById("timezone").value.trim(),status:document.getElementById("status").value,trialEnd:document.getElementById("trialEnd").value,reminderLead:Number(document.getElementById("reminderLead").value),changes:pendingChanges};
+ if(!r.name||!r.owner||!r.startDate||!r.billingTime||!validZone(r.timezone)||!Number.isFinite(r.price)||r.price<0){toast("Check required fields and IANA time zone");return}
+ if(r.status==="trial"&&!r.trialEnd){toast("Enter the trial conversion date");return}
+ if(r.status==="trial"&&r.trialEnd<r.startDate){toast("Trial conversion cannot precede the subscription start date");return}
+ const duplicate=records.some(x=>x.id!==r.id&&norm(x.name)===norm(r.name)&&norm(x.owner)===norm(r.owner));
+ if(duplicate){toast("Duplicate: this name already exists for this owner");return}
+ if(id){const i=records.findIndex(x=>x.id===id);if(i>=0)records[i]=r}else records.push(r);
+ persist();closeModal();renderAll();toast(id?"Subscription updated":"Subscription saved");
+});
+document.getElementById("modalBack").addEventListener("click",e=>{if(e.target.id==="modalBack")closeModal()});
+document.getElementById("changeBack").addEventListener("click",e=>{if(e.target.id==="changeBack")closeChangeModal()});
+
+// Price active at a date, with changes applied in chronological order.
+function priceAt(r,epoch){
+ let price=Number(r.price);
+ for(const c of r.changes||[]){const p=parseISODate(c.effectiveDate);const t=zonedToEpoch({...p,hour:0,minute:0,second:0},r.timezone);if(t<=epoch)price=Number(c.newPrice)}
+ return price;
+}
+function forecastFor(){
+ const now=Date.now(),months=24;
+ const start=new Date();start.setDate(1);start.setHours(0,0,0,0);
+ const buckets=Array.from({length:months},(_,i)=>{const d=new Date(start.getFullYear(),start.getMonth()+i,1);return {key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`,label:d.toLocaleDateString("en-IN",{month:"short",year:"numeric"}),renewals:0,trials:0,proration:0,total:0}});
+ const end=new Date(start.getFullYear(),start.getMonth()+months,1).getTime();
+ function add(epoch,field,amount){if(epoch<now||epoch>=end)return;const d=new Date(epoch),key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`,b=buckets.find(x=>x.key===key);if(b){b[field]+=amount;b.total+=amount}}
+ for(const r of records){
+  if(r.status==="cancelled")continue;
+  let scheduleItem=r,firstIndex=0;
+  if(r.status==="trial"&&r.trialEnd){
+   scheduleItem={...r,startDate:r.trialEnd};
+   const p=parseISODate(r.trialEnd);
+   const conversion=zonedToEpoch({...p,hour:Number(r.billingTime.split(":")[0]),minute:Number(r.billingTime.split(":")[1]),second:0},r.timezone||"UTC");
+   add(conversion,"trials",priceAt(r,conversion));
+   firstIndex=1;
+  } else {
+   firstIndex=0;
+   while(occurrence(scheduleItem,firstIndex)<=now&&firstIndex<1200)firstIndex++;
+  }
+  // Each renewal remains anchored to the original billing day/time in its IANA zone.
+  for(let n=firstIndex;n<firstIndex+100;n++){
+   const ts=occurrence(scheduleItem,n);
+   if(ts>=end)break;
+   if(ts>=now)add(ts,"renewals",priceAt(r,ts));
+  }
+  // Proration: (new price - old price) × unused fraction of the current billing period.
+  for(const c of r.changes||[]){
+   const p=parseISODate(c.effectiveDate),effective=zonedToEpoch({...p,hour:0,minute:0,second:0},r.timezone||"UTC");
+   if(effective<now||effective>=end)continue;
+   const old=priceAt(r,effective-1),next=Number(c.newPrice);
+   const period=periodAround(scheduleItem,effective);
+   const fraction=Math.max(0,Math.min(1,(period.end-effective)/(period.end-period.start)));
+   add(effective,"proration",(next-old)*fraction);
+  }
+ }
+ return buckets;
+}
+function renderForecast(){
+ const data=forecastFor(),total=data.reduce((s,x)=>s+x.total,0),adj=data.reduce((s,x)=>s+x.proration,0);
+ document.getElementById("forecastTotal").textContent=money(total);
+ document.getElementById("forecastAverage").textContent=money(total/24);
+ document.getElementById("forecastAdjustments").textContent=money(adj);
+ document.getElementById("forecastRows").innerHTML=data.map(x=>`<tr><td><b>${x.label}</b></td><td>${money(x.renewals)}</td><td>${money(x.trials)}</td><td>${money(x.proration)}</td><td><b>${money(x.total)}</b></td></tr>`).join("");
+}
+function exportForecast(){
+ const data=forecastFor(),rows=[["Month","Renewal charges","Trial conversions","Proration","Projected total"],...data.map(x=>[x.label,x.renewals.toFixed(2),x.trials.toFixed(2),x.proration.toFixed(2),x.total.toFixed(2)])];downloadFile("subscription_24_month_forecast.csv",rows.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8");toast("Forecast CSV exported");
+}
+function csvCell(v){return '"'+String(v).replace(/"/g,'""')+'"'}
+function downloadFile(name,text,type){const blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+
+// Reminder polling. Notification permissions are optional; in-page reminder list always works.
+async function requestNotifications(){if(!("Notification"in window)){toast("Notifications are not supported in this browser");return}const p=await Notification.requestPermission();toast(p==="granted"?"Browser notifications enabled": "Notification permission not granted")}
+function checkReminders(){
+ if(!("Notification"in window)||Notification.permission!=="granted")return;
+ const now=Date.now();
+ for(const r of records){if(r.status==="cancelled")continue;const e=eventFor(r);if(!e)continue;const trigger=e.epoch-r.reminderLead*60000;if(now>=trigger&&now<=e.epoch+60000){const key=r.id+":"+e.epoch;if(notificationLog.has(key))continue;notificationLog.add(key);new Notification(`${r.name}: ${e.type}`,{body:`${r.owner} · ${dateLabel(e.epoch,r.timezone)} · ${money(r.price)}`})}}
+}
+setInterval(checkReminders,30000);
+
+// iCalendar generation and re-parse validation (RFC 5545-style basic event subset).
+function icsEscape(s){return String(s).replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;")}
+function utcStamp(epoch){return new Date(epoch).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"")}
+function foldLine(line){const chunks=[];while(line.length>73){chunks.push(line.slice(0,73));line=line.slice(73)}chunks.push(line);return chunks.join("\r\n ")}
+function buildICal(){
+ const range=Number(document.getElementById("icsRange").value),alarm=Number(document.getElementById("icsAlarm").value),now=Date.now(),until=now+range*30.5*MS_DAY,events=[];
+ for(const r of records){
+  if(r.status==="cancelled")continue;
+  if(r.status==="trial"&&r.trialEnd){
+   const p=parseISODate(r.trialEnd),anchor=zonedToEpoch({...p,hour:Number(r.billingTime.split(":")[0]),minute:Number(r.billingTime.split(":")[1]),second:0},r.timezone||"UTC");
+   if(anchor>=now&&anchor<=until)events.push({r,e:{epoch:anchor,type:"Trial conversion"}});
+   const trialSchedule={...r,startDate:r.trialEnd};
+   for(let n=1;n<100;n++){const ts=occurrence(trialSchedule,n);if(ts>until)break;if(ts>=now)events.push({r,e:{epoch:ts,type:"Renewal"}})}
+  } else {let k=0,ts=nextOccurrence(r,now-1);while(ts<=until&&k<100){events.push({r,e:{epoch:ts,type:"Renewal"}});k++;let idx=0;while(occurrence(r,idx)<=ts&&idx<1200)idx++;ts=occurrence(r,idx)}}
+ }
+ const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SubTrack Pro//Subscription Calendar//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+ for(const {r,e} of events){
+  const start=utcStamp(e.epoch),end=utcStamp(e.epoch+30*60000),uid=`${r.id}-${e.epoch}@subtrack.local`;
+  lines.push("BEGIN:VEVENT",`UID:${icsEscape(uid)}`,`DTSTAMP:${utcStamp(Date.now())}`,`DTSTART:${start}`,`DTEND:${end}`,`SUMMARY:${icsEscape(r.name+" - "+e.type)}`,`DESCRIPTION:${icsEscape("Owner: "+r.owner+"; Amount: "+money(r.price)+"; Cycle: "+r.cycle+"; Time zone: "+r.timezone)}`,"BEGIN:VALARM",`TRIGGER:-PT${alarm}M`,"ACTION:DISPLAY",`DESCRIPTION:${icsEscape(r.name+" renewal reminder")}`,"END:VALARM","END:VEVENT");
+ }
+ lines.push("END:VCALENDAR");
+ return {text:lines.map(foldLine).join("\r\n")+"\r\n",count:events.length};
+}
+function unfoldICS(text){return text.replace(/\r?\n[ \t]/g,"")}
+function parseICS(text){
+ const lines=unfoldICS(text).split(/\r?\n/).filter(Boolean),events=[];let current=null,inside=false;
+ for(const line of lines){
+  if(line==="BEGIN:VEVENT"){if(inside)throw Error("Nested VEVENT");inside=true;current={};continue}
+  if(line==="END:VEVENT"){if(!inside||!current)throw Error("Unexpected END:VEVENT");events.push(current);inside=false;current=null;continue}
+  if(!inside)continue;
+  const i=line.indexOf(":");if(i<1)throw Error("Malformed event property: "+line);
+  const key=line.slice(0,i).split(";")[0],value=line.slice(i+1);
+  if(["UID","DTSTAMP","DTSTART","DTEND","SUMMARY","DESCRIPTION"].includes(key))current[key]=value;
+ }
+ if(inside)throw Error("Unclosed VEVENT");
+ if(!lines.includes("BEGIN:VCALENDAR")||!lines.includes("END:VCALENDAR"))throw Error("Missing calendar boundaries");
+ for(const e of events){for(const k of ["UID","DTSTAMP","DTSTART","DTEND","SUMMARY"])if(!e[k])throw Error("Missing "+k);if(!/^\d{8}T\d{6}Z$/.test(e.DTSTART)||!/^\d{8}T\d{6}Z$/.test(e.DTEND))throw Error("Invalid UTC date-time")}
+ return events;
+}
+function previewICS(){try{const x=buildICal(),parsed=parseICS(x.text);document.getElementById("icsResult").textContent=`Validation passed: ${parsed.length} event(s) parsed from generated calendar.`;toast("ICS validation passed")}catch(e){document.getElementById("icsResult").textContent="Validation failed: "+e.message;toast("ICS validation failed")}}
+function exportICS(){try{const x=buildICal(),parsed=parseICS(x.text);if(parsed.length!==x.count)throw Error("Parsed event count does not match generated count");downloadFile("subtrack_renewals.ics",x.text,"text/calendar;charset=utf-8");document.getElementById("icsResult").textContent=`Validation passed: ${parsed.length} event(s) re-parsed successfully. File downloaded.`;toast("Validated calendar exported")}catch(e){document.getElementById("icsResult").textContent="Validation failed: "+e.message;toast("ICS validation failed")}}
+
+document.getElementById("today").textContent="📅 "+new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+syncTrials();
+renderAll();
+checkReminders();
+</script>
+</body>
+</html>
