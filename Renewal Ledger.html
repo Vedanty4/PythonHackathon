@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Renewal Ledger – subscription renewals, reminders and 24-month forecast</title>
+<meta name="claude:search" content="Subscription renewal and reminder tracker. Add subscriptions with monthly, quarterly or annual billing, trials and mid-cycle plan changes; see upcoming reminders, a 24-month cost forecast, and a calendar (.ics) export that is checked by re-parsing it. Similar to a bill or subscription manager.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+:root{--bg:#eef2f1;--panel:#fff;--ink:#14232b;--mut:#5b6b72;--line:#cfdad8;--acc:#0f6e8c;--acc2:#e0f0f4;--bad:#b4380c;--ok:#1f7a4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1f;--panel:#16252c;--ink:#e6eef0;--mut:#93a7ae;--line:#2a3f48;--acc:#5cc0de;--acc2:#16323c;--bad:#ff8a5c;--ok:#6fd49c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a1f;--panel:#16252c;--ink:#e6eef0;--mut:#93a7ae;--line:#2a3f48;--acc:#5cc0de;--acc2:#16323c;--bad:#ff8a5c;--ok:#6fd49c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.mono,td.n,.n{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 18px;max-width:62ch}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:16px}
+nav button{background:none;border:0;padding:9px 14px;font:600 14px inherit;font-family:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 8px;width:100%}
+textarea{font-family:"IBM Plex Mono",monospace;font-size:12px;min-height:220px}
+.btn{background:var(--acc);color:var(--bg);border:0;border-radius:4px;padding:8px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.btn.g{background:none;color:var(--acc);border:1px solid var(--acc)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:var(--acc2);color:var(--acc);margin-left:6px}
+.tag.w{background:none;border:1px solid var(--bad);color:var(--bad)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:8px}
+.bars div{flex:1;background:var(--acc);min-width:6px;border-radius:2px 2px 0 0}
+.bars div.hi{background:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.stat{font-size:22px;font-weight:600}
+ul.chk{list-style:none;padding:0;margin:8px 0}ul.chk li{padding:2px 0;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Renewal Ledger</h1>
+<p class="sub">Know what renews, when you’ll be reminded, and what the next 24 months will cost. Dates follow each service’s own time zone.</p>
+<nav role="tablist" id="tabs"></nav>
+<div id="view"></div>
+</main>
+<script>
+"use strict";
+/* ---------- Date engine (civil dates as YYYY-MM-DD) ---------- */
+const P=s=>{const [y,m,d]=s.split("-").map(Number);return{y,m,d}};
+const F=(y,m,d)=>`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+const dim=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+const dayNum=s=>{const{y,m,d}=P(s);return Date.UTC(y,m-1,d)/864e5};
+const fromNum=n=>{const t=new Date(n*864e5);return F(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate())};
+const addDays=(s,n)=>fromNum(dayNum(s)+n);
+/* Month arithmetic always counts from the ANCHOR date, never from the previous
+   result, so Jan 31 -> Feb 28 -> Mar 31 (not Mar 28). rule: clamp = last day of
+   short month; roll = 1st of the following month. */
+function addMonths(anchor,n,rule){
+  const{y,m,d}=P(anchor),t=y*12+(m-1)+n,ny=Math.floor(t/12),nm=t%12+1,last=dim(ny,nm);
+  if(d<=last)return F(ny,nm,d);
+  return rule==="roll"?(nm===12?F(ny+1,1,1):F(ny,nm+1,1)):F(ny,nm,last);
+}
+const nowParts=(tz)=>{const f=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"});return f.format(new Date())};
+const todayLocal=()=>nowParts(Intl.DateTimeFormat().resolvedOptions().timeZone);
+function tzOffset(ts,tz){const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"}).formatToParts(new Date(ts)).map(x=>[x.type,+x.value]));
+  return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-Math.floor(ts/6e4)*6e4}
+function zonedToUTC(iso,hh,mm,tz){const{y,m,d}=P(iso),wall=Date.UTC(y,m-1,d,hh,mm);let t=wall;for(let i=0;i<3;i++)t=wall-tzOffset(t,tz);return new Date(t)}
+const validTz=z=>{try{new Intl.DateTimeFormat("en",{timeZone:z});return true}catch(e){return false}};
+const CYC={1:"Monthly",3:"Quarterly",12:"Annual"};
+
+/* ---------- Subscription model ---------- */
+const firstCharge=s=>addDays(s.start,s.trialDays||0);           // trial ends -> first paid charge
+const occ=(s,i)=>addMonths(firstCharge(s),i*s.cycle,s.rule);
+const priceAt=(s,date)=>(s.changeDate&&s.newPrice!=null&&date>=s.changeDate)?s.newPrice:s.price;
+function charges(s,from,to){ // paid charges within [from,to]
+  if(s.cancelTrial&&s.trialDays>0)return[];
+  const out=[];for(let i=0;i<500;i++){const d=occ(s,i);if(d>to)break;if(d>=from)out.push({date:d,amount:priceAt(s,d),conv:i===0&&s.trialDays>0,i})}return out}
+/* Proration: change strictly inside a paid period. Unused days of old plan are
+   credited, same days of new plan are charged: (new-old) * remaining/periodDays.
+   Billing date does not move. Positive = charged on change date, negative = credit on next invoice. */
+function proration(s){
+  if(!s.changeDate||s.newPrice==null)return null;
+  if(s.changeDate<=firstCharge(s))return null;
+  for(let i=0;i<500;i++){const a=occ(s,i),b=occ(s,i+1);
+    if(a<s.changeDate&&s.changeDate<b){const per=dayNum(b)-dayNum(a),rem=dayNum(b)-dayNum(s.changeDate);
+      return{date:s.changeDate,prev:a,next:b,per,rem,amount:Math.round((s.newPrice-s.price)*rem/per*100)/100}}
+    if(a>s.changeDate)break}
+  return null}
+const money=v=>(v<0?"−":"")+"$"+Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+\.)/g,",");
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Reminders ---------- */
+const remindersFor=(s,chargeDate)=>s.remind.map(n=>({n,at:zonedToUTC(addDays(chargeDate,-n),s.hour,0,s.tz)})).sort((a,b)=>a.at-b.at);
+const fmtIn=(dt,tz)=>new Intl.DateTimeFormat("en-GB",{timeZone:tz,weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(dt);
+
+/* ---------- 24-month forecast ---------- */
+function forecast(subs){
+  const t=todayLocal(),{y,m}=P(t),start=F(y,m,1),endNum=addMonths(start,24,"clamp"),end=addDays(endNum,-1);
+  const months=[];for(let i=0;i<24;i++)months.push(addMonths(start,i,"clamp").slice(0,7));
+  const rows=months.map(k=>({k,total:0,items:[]}));const idx=Object.fromEntries(rows.map((r,i)=>[r.k,i]));
+  for(const s of subs){
+    for(const c of charges(s,start,end)){const r=rows[idx[c.date.slice(0,7)]];r.total+=c.amount;r.items.push(`${s.name}${c.conv?" (trial converts)":""}`)}
+    if(!(s.cancelTrial&&s.trialDays>0)){const p=proration(s);if(p&&p.date>=start&&p.date<=end){const r=rows[idx[p.date.slice(0,7)]];r.total+=p.amount;r.items.push(`${s.name} proration`)}}}
+  let cum=0;rows.forEach(r=>{r.total=Math.round(r.total*100)/100;cum+=r.total;r.cum=Math.round(cum*100)/100});
+  return rows}
+
+/* ---------- ICS export + validation ---------- */
+const icsEsc=t=>String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+const fold=l=>{const enc=new TextEncoder();let out="",cur="",bytes=0,lim=75;for(const ch of l){const b=enc.encode(ch).length;if(bytes+b>lim){out+=cur+"\r\n ";cur="";bytes=1;lim=75}cur+=ch;bytes+=b}return out+cur};
+const utcStamp=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+const dateStamp=s=>s.replace(/-/g,"");
+function buildICS(subs){
+  const t=todayLocal(),end=addDays(addMonths(t,24,"clamp"),0),L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Renewal Ledger//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  const stamp=utcStamp(new Date());
+  for(const s of subs)for(const c of charges(s,t,end)){
+    L.push("BEGIN:VEVENT",`UID:${s.id}-${c.date}@renewal-ledger`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${dateStamp(c.date)}`,`DTEND;VALUE=DATE:${dateStamp(addDays(c.date,1))}`,
+      `SUMMARY:${icsEsc((c.conv?"Trial ends, first charge: ":"Renews: ")+s.name+" "+money(c.amount))}`,
+      `DESCRIPTION:${icsEsc(`${CYC[s.cycle]} plan, billed in ${s.tz}. ${c.conv?"Cancel before this date to avoid being charged.":""}`)}`,"TRANSP:TRANSPARENT");
+    for(const r of remindersFor(s,c.date))if(r.at>new Date())L.push("BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${icsEsc(s.name+" renews in "+r.n+" day(s)")}`,`TRIGGER;VALUE=DATE-TIME:${utcStamp(r.at)}`,"END:VALARM");
+    L.push("END:VEVENT")}
+  L.push("END:VCALENDAR");return L.map(fold).join("\r\n")+"\r\n"}
+function parseICS(txt){
+  const lines=txt.replace(/\r\n[ \t]/g,"").split(/\r\n/).filter(Boolean),stack=[],root={children:[],props:[]};let cur=root;const errs=[];
+  for(const ln of lines){
+    if(ln.startsWith("BEGIN:")){const c={name:ln.slice(6),children:[],props:[],parent:cur};cur.children.push(c);stack.push(c);cur=c}
+    else if(ln.startsWith("END:")){if(!stack.length||stack[stack.length-1].name!==ln.slice(4)){errs.push("Unbalanced END:"+ln.slice(4));continue}stack.pop();cur=cur.parent||root}
+    else{const i=ln.indexOf(":");if(i<1){errs.push("Bad line: "+ln.slice(0,30));continue}
+      const [k,...pr]=ln.slice(0,i).split(";");cur.props.push({k:k.toUpperCase(),params:pr.join(";"),v:ln.slice(i+1)})}}
+  if(stack.length)errs.push("Unclosed "+stack[stack.length-1].name);
+  return{root,errs}}
+const getp=(c,k)=>(c.props.find(p=>p.k===k)||{}).v;
+function validateICS(txt,subs){
+  const res=[],add=(ok,msg)=>res.push({ok,msg}),{root,errs}=parseICS(txt);
+  add(!errs.length,errs.length?errs.join("; "):"Structure parses: every BEGIN has a matching END");
+  const cal=root.children[0];add(cal&&cal.name==="VCALENDAR"&&getp(cal,"VERSION")==="2.0"&&!!getp(cal,"PRODID"),"VCALENDAR with VERSION 2.0 and PRODID");
+  const ev=cal?cal.children.filter(c=>c.name==="VEVENT"):[];
+  const miss=ev.filter(e=>!getp(e,"UID")||!getp(e,"DTSTAMP")||!getp(e,"DTSTART"));add(!miss.length,`All ${ev.length} events have UID, DTSTAMP, DTSTART`);
+  add(new Set(ev.map(e=>getp(e,"UID"))).size===ev.length,"UIDs are unique");
+  add(ev.every(e=>getp(e,"DTEND")>getp(e,"DTSTART")),"Every DTEND is after its DTSTART");
+  add(txt.split("\r\n").every(l=>new TextEncoder().encode(l).length<=75),"Lines folded to 75 octets");
+  const t=todayLocal(),end=addMonths(t,24,"clamp");
+  const exp=[];for(const s of subs)for(const c of charges(s,t,end))exp.push(`${s.id}-${c.date}@renewal-ledger|${dateStamp(c.date)}|${remindersFor(s,c.date).filter(r=>r.at>new Date()).map(r=>utcStamp(r.at)).join(",")}`);
+  const got=ev.map(e=>`${getp(e,"UID")}|${getp(e,"DTSTART")}|${e.children.filter(a=>a.name==="VALARM").map(a=>getp(a,"TRIGGER")).sort().join(",")}`);
+  const norm=a=>a.map(x=>{const[u,d,r]=x.split("|");return u+"|"+d+"|"+r.split(",").filter(Boolean).sort().join(",")}).sort();
+  const A=norm(exp),B=norm(got);add(A.length===B.length&&A.every((x,i)=>x===B[i]),`Round trip: ${B.length} parsed events match the ${A.length} the schedule produced (dates and reminder instants)`);
+  return res}
+
+/* ---------- State ---------- */
+const today=todayLocal(),Y=+today.slice(0,4);
+const seed=()=>[
+ {id:"s1",name:"Cloud storage",price:9.99,cycle:1,start:F(Y,1,31),trialDays:0,tz:"America/New_York",hour:9,rule:"clamp",remind:[3,1],cancelTrial:false,changeDate:"",newPrice:null},
+ {id:"s2",name:"Domain + hosting",price:120,cycle:12,start:"2024-02-29",trialDays:0,tz:"Europe/London",hour:9,rule:"clamp",remind:[30,7],cancelTrial:false,changeDate:"",newPrice:null},
+ {id:"s3",name:"Design tool",price:15,cycle:1,start:addDays(today,-3),trialDays:14,tz:"Asia/Kolkata",hour:9,rule:"clamp",remind:[3,1],cancelTrial:false,changeDate:"",newPrice:null},
+ {id:"s4",name:"Team chat",price:30,cycle:3,start:addDays(today,-40),trialDays:0,tz:"America/Los_Angeles",hour:9,rule:"clamp",remind:[7],cancelTrial:false,changeDate:addDays(today,20),newPrice:48}];
+let subs;try{subs=JSON.parse(localStorage.getItem("rl-subs"))}catch(e){}
+if(!Array.isArray(subs))subs=seed();
+const save=()=>{try{localStorage.setItem("rl-subs",JSON.stringify(subs))}catch(e){}};
+let tab="subs",icsText="";
+const TABS=[["subs","Subscriptions"],["rem","Reminders"],["fc","24-month forecast"],["ics","Calendar (.ics)"],["rules","Rules and checks"]];
+
+/* ---------- Views ---------- */
+function vSubs(){
+  const rows=subs.map(s=>{const fc=firstCharge(s),nxt=charges(s,today,addDays(today,800))[0],p=proration(s),inTrial=s.trialDays>0&&today<fc;
+    return`<tr><td><b>${esc(s.name)}</b>${inTrial?`<span class="tag${s.cancelTrial?" w":""}">${s.cancelTrial?"trial, will cancel":"trial until "+addDays(fc,-1)}</span>`:""}${s.changeDate?`<div class="mut">Plan change ${s.changeDate}: ${money(s.price)} → ${money(s.newPrice)}${p?`, proration ${money(p.amount)} (${p.rem} of ${p.per} days)`:""}</div>`:""}</td>
+    <td>${CYC[s.cycle]}${s.rule==="roll"?" (roll)":""}</td><td class="n">${money(s.price)}</td><td>${esc(s.tz)}</td><td class="n">${nxt?nxt.date+(nxt.conv?" ⟵ converts":""):"None"}</td>
+    <td>${s.trialDays>0&&!s.cancelTrial&&today<fc?`<button class="btn g" data-cancel="${s.id}">Cancel before trial ends</button> `:""}<button class="btn g" data-del="${s.id}">Remove</button></td></tr>`}).join("");
+  const mo=subs.reduce((a,s)=>a+(s.cancelTrial&&s.trialDays>0?0:s.price/s.cycle),0);
+  return`<div class="box"><div class="grid"><div><div class="mut">Subscriptions</div><div class="stat">${subs.length}</div></div><div><div class="mut">Average per month</div><div class="stat n">${money(mo)}</div></div><div><div class="mut">Average per year</div><div class="stat n">${money(mo*12)}</div></div></div></div>
+  <div class="box scroll"><table><tr><th>Name</th><th>Cycle</th><th class="n">Price</th><th>Billing time zone</th><th class="n">Next charge</th><th></th></tr>${rows||'<tr><td colspan=6 class="mut">Nothing tracked yet. Add your first subscription below.</td></tr>'}</table></div>
+  <div class="box"><b>Add a subscription</b><div class="grid" style="margin-top:10px">
+  <label>Name<input id="f-name" placeholder="Streaming"></label><label>Price ($)<input id="f-price" type="number" step="0.01" min="0" value="10"></label>
+  <label>Cycle<select id="f-cycle"><option value="1">Monthly</option><option value="3">Quarterly</option><option value="12">Annual</option></select></label>
+  <label>Sign-up date<input id="f-start" type="date" value="${today}"></label><label>Free trial days<input id="f-trial" type="number" min="0" value="0"></label>
+  <label>Time zone<input id="f-tz" list="tzs" value="${Intl.DateTimeFormat().resolvedOptions().timeZone}"><datalist id="tzs"><option>UTC<option>America/New_York<option>America/Los_Angeles<option>Europe/London<option>Europe/Berlin<option>Asia/Kolkata<option>Asia/Tokyo<option>Australia/Sydney</datalist></label>
+  <label>Short-month rule<select id="f-rule"><option value="clamp">Last day of month (31st → Feb 28)</option><option value="roll">Roll to 1st of next month</option></select></label>
+  <label>Remind days before<input id="f-remind" value="3,1"></label><label>Reminder hour (0–23, local)<input id="f-hour" type="number" min="0" max="23" value="9"></label>
+  <label>Plan change date<input id="f-cdate" type="date"></label><label>New price ($)<input id="f-cprice" type="number" step="0.01" min="0"></label></div>
+  <div class="row"><button class="btn" id="add">Add subscription</button><span id="msg" class="bad" role="alert"></span></div></div>`}
+function vRem(){
+  const end=addDays(today,90),items=[];
+  for(const s of subs)for(const c of charges(s,today,end))items.push({s,c});
+  items.sort((a,b)=>a.c.date.localeCompare(b.c.date));
+  const vz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return`<div class="box scroll"><p class="mut" style="margin-top:0">Charges and reminders in the next 90 days. Times show in the service’s zone and in yours (${esc(vz)}).</p><table><tr><th>Charge date</th><th>Subscription</th><th class="n">Amount</th><th>Reminders</th></tr>${items.map(({s,c})=>{
+    const days=dayNum(c.date)-dayNum(today);
+    return`<tr><td class="n">${c.date}<div class="mut">${days===0?"today":"in "+days+" days"}</div></td><td>${esc(s.name)}${c.conv?'<span class="tag w">trial converts to paid</span>':""}</td><td class="n">${money(c.amount)}</td>
+    <td>${remindersFor(s,c.date).map(r=>`<div class="${r.at<new Date()?"mut":""}">${r.n} day${r.n>1?"s":""} before: ${fmtIn(r.at,s.tz)} <span class="mut">(${fmtIn(r.at,vz)} yours)</span>${r.at<new Date()?" · sent":""}</div>`).join("")}</td></tr>`}).join("")||'<tr><td colspan=4 class="mut">No charges in the next 90 days.</td></tr>'}</table></div>`}
+function vFc(){
+  const rows=forecast(subs),max=Math.max(...rows.map(r=>r.total),1),tot=rows[23].cum,fmt=k=>new Date(k+"-01T00:00:00Z").toLocaleDateString("en-GB",{month:"short",year:"2-digit",timeZone:"UTC"});
+  return`<div class="box"><div class="grid"><div><div class="mut">24-month total</div><div class="stat n">${money(tot)}</div></div><div><div class="mut">Busiest month</div><div class="stat n">${money(max)}</div></div></div>
+  <div class="bars" role="img" aria-label="Monthly cost for the next 24 months">${rows.map(r=>`<div class="${r.total===max?"hi":""}" style="height:${Math.max(r.total/max*100,1)}%" title="${fmt(r.k)}: ${money(r.total)}"></div>`).join("")}</div></div>
+  <div class="box scroll"><table><tr><th>Month</th><th class="n">Cost</th><th class="n">Running total</th><th>Charges</th></tr>${rows.map(r=>`<tr><td>${fmt(r.k)}</td><td class="n">${money(r.total)}</td><td class="n">${money(r.cum)}</td><td class="mut">${esc(r.items.join(", "))||"–"}</td></tr>`).join("")}</table></div>
+  <p class="mut">Trials marked “will cancel” cost nothing. Mid-cycle plan changes appear as a proration line in the month of the change.</p>`}
+function vIcs(){
+  icsText=buildICS(subs);const v=validateICS(icsText,subs),all=v.every(x=>x.ok);
+  return`<div class="box"><b class="${all?"ok":"bad"}">${all?"Validated: the file re-parsed cleanly":"Validation failed"}</b><ul class="chk">${v.map(x=>`<li class="${x.ok?"ok":"bad"}">${x.ok?"✓":"✗"} ${esc(x.msg)}</li>`).join("")}</ul>
+  <p class="mut">Renewals are all-day events. Each reminder is an alarm at an exact UTC instant computed from the service’s time zone, so daylight-saving shifts are handled. Copy the text into a file named <span class="mono">renewals.ics</span> and import it into your calendar.</p>
+  <div class="row"><button class="btn" id="copy">Copy .ics text</button><span id="cmsg" class="mut"></span></div></div><textarea id="ics" readonly aria-label="ICS file contents">${esc(icsText)}</textarea>`}
+function vRules(){
+  const T=[];const t=(n,a,b)=>T.push([n,String(a),String(b),String(a)===String(b)]);
+  t("Jan 31 + 1 month (clamp)",addMonths("2027-01-31",1,"clamp"),"2027-02-28");
+  t("Jan 31 + 2 months counts from anchor",addMonths("2027-01-31",2,"clamp"),"2027-03-31");
+  t("Jan 31 + 1 month in a leap year",addMonths("2028-01-31",1,"clamp"),"2028-02-29");
+  t("Jan 31 + 1 month (roll)",addMonths("2027-01-31",1,"roll"),"2027-03-01");
+  t("Feb 29 annual, next year (clamp)",addMonths("2028-02-29",12,"clamp"),"2029-02-28");
+  t("Feb 29 annual, next year (roll)",addMonths("2028-02-29",12,"roll"),"2029-03-01");
+  t("Feb 29 annual, leap year returns",addMonths("2028-02-29",48,"clamp"),"2032-02-29");
+  t("Nov 30 quarterly +3 months",addMonths("2026-11-30",3,"clamp"),"2027-02-28");
+  t("09:00 New York on 8 Mar 2026 (DST starts that day)",zonedToUTC("2026-03-08",9,0,"America/New_York").toISOString(),"2026-03-08T13:00:00.000Z");
+  t("09:00 New York on 1 Mar 2026 (standard time)",zonedToUTC("2026-03-01",9,0,"America/New_York").toISOString(),"2026-03-01T14:00:00.000Z");
+  t("09:00 Kolkata (UTC+5:30, no DST)",zonedToUTC("2026-06-10",9,0,"Asia/Kolkata").toISOString(),"2026-06-10T03:30:00.000Z");
+  const pr=proration({start:"2026-01-01",trialDays:0,cycle:1,rule:"clamp",price:100,newPrice:160,changeDate:"2026-01-16"});
+  t("Proration: $100→$160 on day 15 of a 31-day month",pr?pr.amount:null,29.03);
+  const tr={start:"2026-01-01",trialDays:14,cycle:1,rule:"clamp",price:10};t("Trial of 14 days: first charge date",firstCharge(tr),"2026-01-15");
+  t("Trial conversion is flagged on first charge",charges(tr,"2026-01-01","2026-03-01").map(c=>c.conv?1:0).join(""),"100");
+  return`<div class="box"><p style="margin-top:0"><b>How the engine decides</b></p><ul>
+  <li><b>Month-end:</b> every renewal is counted from the original anchor day, so a 31st returns to the 31st in long months. Short months use the last day (default) or roll to the 1st.</li>
+  <li><b>Leap years:</b> a Feb 29 annual plan renews Feb 28 (or Mar 1) in other years and Feb 29 again in leap years.</li>
+  <li><b>Time zones:</b> charge dates are civil dates in the service’s zone; reminder instants are resolved to UTC with that zone’s daylight-saving offset.</li>
+  <li><b>Trials:</b> the first paid charge falls on sign-up plus trial days, and it sets the anchor for later cycles. Cancelling before that removes it from every forecast and calendar.</li>
+  <li><b>Plan changes:</b> a change inside a paid period charges (new − old) × remaining days ÷ days in period on the change date. A negative result is a credit. The billing date stays put, and renewals on or after the change use the new price.</li></ul></div>
+  <div class="box scroll"><table><tr><th>Check</th><th>Result</th><th>Expected</th><th></th></tr>${T.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="${r[3]?"ok":"bad"}">${r[3]?"✓ pass":"✗ fail"}</td></tr>`).join("")}</table></div>`}
+
+/* ---------- Render + events ---------- */
+function render(){
+  document.getElementById("tabs").innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${l}</button>`).join("");
+  document.getElementById("view").innerHTML={subs:vSubs,rem:vRem,fc:vFc,ics:vIcs,rules:vRules}[tab]()}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;render();return}
+  if(b.dataset.del){subs=subs.filter(s=>s.id!==b.dataset.del);save();render();return}
+  if(b.dataset.cancel){subs.find(s=>s.id===b.dataset.cancel).cancelTrial=true;save();render();return}
+  if(b.id==="copy"){const ta=document.getElementById("ics");ta.select();let ok=false;try{ok=navigator.clipboard?(navigator.clipboard.writeText(icsText),true):document.execCommand("copy")}catch(x){try{ok=document.execCommand("copy")}catch(y){}}
+    document.getElementById("cmsg").textContent=ok?"Copied.":"Select the text and copy it manually.";return}
+  if(b.id==="add"){
+    const g=id=>document.getElementById(id).value.trim(),msg=document.getElementById("msg");
+    const price=parseFloat(g("f-price")),tz=g("f-tz"),remind=g("f-remind").split(",").map(x=>parseInt(x)).filter(x=>x>0),hour=parseInt(g("f-hour"));
+    if(!g("f-name"))return msg.textContent="Enter a name.";
+    if(!(price>=0))return msg.textContent="Enter a price of 0 or more.";
+    if(!g("f-start"))return msg.textContent="Pick a sign-up date.";
+    if(!validTz(tz))return msg.textContent="Unknown time zone. Use a name like Europe/Berlin.";
+    if(!(hour>=0&&hour<=23))return msg.textContent="Reminder hour must be 0–23.";
+    const cp=g("f-cprice")===""?null:parseFloat(g("f-cprice")),cd=g("f-cdate");
+    if((cd&&cp==null)||(!cd&&cp!=null))return msg.textContent="Enter both a plan change date and a new price, or neither.";
+    subs.push({id:"s"+Date.now().toString(36),name:g("f-name"),price,cycle:+g("f-cycle"),start:g("f-start"),trialDays:Math.max(0,parseInt(g("f-trial"))||0),tz,hour,rule:g("f-rule"),remind:remind.length?remind:[1],cancelTrial:false,changeDate:cd,newPrice:cp});
+    save();render()}
+});
+render();
+</script>
+</body>
+</html>
