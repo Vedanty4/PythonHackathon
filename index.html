@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subscription Renewal Tracker</title>
+  <style>
+    :root {
+      --navy: #172554; --blue: #3157c8; --blue-light: #edf2ff;
+      --bg: #f5f7fb; --surface: #ffffff; --text: #202938;
+      --muted: #687386; --border: #e5e9f1; --green: #16845b;
+      --green-bg: #e9f7f0; --orange: #a85b08; --orange-bg: #fff4df;
+      --red: #b42318; --red-bg: #fff0ee; --shadow: 0 5px 20px rgba(24,39,75,.06);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: Arial, Helvetica, sans-serif; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 17px 5%; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:700; font-size:18px; color:var(--navy); }
+    .brand-mark { width:36px; height:36px; border-radius:10px; background:var(--blue); color:white; display:grid; place-items:center; font-size:19px; }
+    .top-note { color:var(--muted); font-size:13px; }
+    .layout { max-width:1180px; margin:28px auto; padding:0 22px; display:grid; grid-template-columns:220px minmax(0,1fr); gap:25px; }
+    .sidebar { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; height:max-content; box-shadow:var(--shadow); }
+    .nav-label { font-size:11px; font-weight:700; color:#98a1b1; text-transform:uppercase; letter-spacing:.08em; padding:10px 10px 8px; }
+    .nav-btn { width:100%; border:0; background:transparent; padding:11px 12px; border-radius:9px; text-align:left; color:#596477; font-size:14px; display:flex; align-items:center; gap:10px; margin:2px 0; }
+    .nav-btn:hover, .nav-btn.active { background:var(--blue-light); color:var(--blue); font-weight:700; }
+    .nav-icon { width:19px; text-align:center; }
+    main { min-width:0; }
+    .page-head { display:flex; justify-content:space-between; align-items:flex-start; gap:15px; margin:2px 0 22px; }
+    h1 { font-size:25px; margin:0 0 7px; color:var(--navy); }
+    .subtitle { margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
+    .primary { background:var(--blue); color:white; border:0; border-radius:8px; padding:11px 15px; font-weight:700; font-size:13px; }
+    .primary:hover { background:#2447b1; }
+    .secondary { background:white; color:#344054; border:1px solid var(--border); border-radius:8px; padding:9px 12px; font-size:13px; font-weight:600; }
+    .secondary:hover { background:#f8faff; }
+    .danger { color:var(--red); border:1px solid #f2c9c5; background:white; border-radius:7px; padding:7px 10px; font-size:12px; }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:20px; }
+    .stat, .panel { background:var(--surface); border:1px solid var(--border); border-radius:13px; box-shadow:var(--shadow); }
+    .stat { padding:17px; }
+    .stat-label { color:var(--muted); font-size:12px; margin-bottom:10px; }
+    .stat-value { font-size:25px; font-weight:700; color:var(--navy); }
+    .stat-foot { color:#8a94a5; font-size:11px; margin-top:7px; }
+    .panel { padding:19px; margin-bottom:18px; }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:15px; }
+    h2 { margin:0; font-size:16px; color:var(--navy); }
+    .small-muted { color:var(--muted); font-size:12px; }
+    .renewal-list { display:grid; gap:10px; }
+    .renewal-item { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; border:1px solid var(--border); border-radius:9px; }
+    .renewal-name { font-weight:700; font-size:13px; margin-bottom:4px; }
+    .renewal-meta { color:var(--muted); font-size:12px; }
+    .pill { display:inline-block; border-radius:20px; padding:5px 9px; font-size:11px; font-weight:700; white-space:nowrap; }
+    .pill.soon { background:var(--orange-bg); color:var(--orange); }
+    .pill.today { background:var(--red-bg); color:var(--red); }
+    .pill.ok { background:var(--green-bg); color:var(--green); }
+    .toolbar { display:flex; gap:9px; flex-wrap:wrap; margin-bottom:13px; }
+    .field-control { border:1px solid var(--border); background:white; border-radius:8px; padding:10px 11px; color:var(--text); font-size:13px; }
+    .search { min-width:220px; flex:1; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; min-width:650px; }
+    th { color:#7a8495; font-size:11px; text-transform:uppercase; letter-spacing:.04em; text-align:left; padding:11px 10px; border-bottom:1px solid var(--border); }
+    td { padding:13px 10px; border-bottom:1px solid #edf0f5; font-size:13px; vertical-align:middle; }
+    tr:last-child td { border-bottom:0; }
+    .sub-name { font-weight:700; color:#26334a; }
+    .sub-owner { color:var(--muted); font-size:11px; margin-top:4px; }
+    .actions { display:flex; gap:6px; }
+    .text-btn { border:0; background:transparent; color:var(--blue); font-size:12px; font-weight:700; padding:5px; }
+    .empty { padding:28px 10px; text-align:center; color:var(--muted); font-size:13px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+    .form-group { display:flex; flex-direction:column; gap:7px; }
+    .form-group.full { grid-column:1/-1; }
+    label { color:#485467; font-size:12px; font-weight:700; }
+    input, select { width:100%; border:1px solid #dce2ec; border-radius:8px; padding:11px 12px; outline:none; background:white; color:var(--text); }
+    input:focus, select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(49,87,200,.1); }
+    .form-actions { display:flex; gap:9px; margin-top:19px; }
+    .hint { color:var(--muted); font-size:11px; line-height:1.5; }
+    .alert { padding:11px 13px; border-radius:8px; font-size:12px; margin-bottom:13px; line-height:1.5; }
+    .alert.info { background:var(--blue-light); color:#2947a0; }
+    .alert.warning { background:var(--orange-bg); color:var(--orange); }
+    .alert.error { background:var(--red-bg); color:var(--red); }
+    .report-grid { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+    .report-number { font-size:23px; font-weight:700; color:var(--navy); margin:8px 0 4px; }
+    .bar-row { margin:14px 0; }
+    .bar-label { display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px; }
+    .bar-bg { height:8px; background:#edf0f5; border-radius:20px; overflow:hidden; }
+    .bar-fill { height:100%; background:var(--blue); border-radius:20px; }
+    .hidden { display:none !important; }
+    .footer { text-align:center; color:#98a1b1; font-size:11px; padding:18px; }
+    @media(max-width:850px) {
+      .layout { grid-template-columns:1fr; margin:18px auto; }
+      .sidebar { display:flex; overflow-x:auto; gap:4px; padding:8px; }
+      .nav-label { display:none; }
+      .nav-btn { white-space:nowrap; width:auto; }
+      .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width:560px) {
+      .topbar { padding:14px 18px; } .top-note { display:none; }
+      .layout { padding:0 13px; gap:14px; }
+      .page-head { flex-direction:column; }
+      .stats { gap:9px; }
+      .stat { padding:13px; } .stat-value { font-size:20px; }
+      .panel { padding:14px; }
+      .form-grid, .report-grid { grid-template-columns:1fr; }
+      .form-group.full { grid-column:auto; }
+      .renewal-item { align-items:flex-start; flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">↻</div><span>Subscription Tracker</span></div>
+      <div class="top-note">Manage renewals. Control spending.</div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="nav-label">Workspace</div>
+        <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">▦</span> Dashboard</button>
+        <button class="nav-btn" data-page="subscriptions"><span class="nav-icon">▤</span> Subscriptions</button>
+        <button class="nav-btn" data-page="add"><span class="nav-icon">＋</span> Add subscription</button>
+        <button class="nav-btn" data-page="renewals"><span class="nav-icon">▣</span> Renewal calendar</button>
+        <button class="nav-btn" data-page="reports"><span class="nav-icon">▥</span> Spending reports</button>
+        <button class="nav-btn" data-page="duplicates"><span class="nav-icon">⧉</span> Duplicate checker</button>
+      </aside>
+
+      <main>
+        <section id="page-dashboard" class="page">
+          <div class="page-head">
+            <div><h1>Dashboard</h1><p class="subtitle">A quick overview of your organization's subscriptions.</p></div>
+            <button class="primary" onclick="showPage('add')">＋ Add subscription</button>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Total subscriptions</div><div class="stat-value" id="stat-total">0</div><div class="stat-foot">Registered records</div></div>
+            <div class="stat"><div class="stat-label">Monthly equivalent</div><div class="stat-value" id="stat-monthly">₹0.00</div><div class="stat-foot">Estimated monthly spend</div></div>
+            <div class="stat"><div class="stat-label">Annualized cost</div><div class="stat-value" id="stat-annual">₹0.00</div><div class="stat-foot">Estimated yearly spend</div></div>
+            <div class="stat"><div class="stat-label">Renewals in 30 days</div><div class="stat-value" id="stat-upcoming">0</div><div class="stat-foot">Includes renewals due today</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Upcoming renewals</h2><button class="text-btn" onclick="showPage('renewals')">View calendar →</button></div>
+            <div id="dashboard-renewals" class="renewal-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Recently added subscriptions</h2><button class="text-btn" onclick="showPage('subscriptions')">View all →</button></div>
+            <div id="dashboard-recent"></div>
+          </div>
+        </section>
+
+        <section id="page-subscriptions" class="page hidden">
+          <div class="page-head"><div><h1>Subscriptions</h1><p class="subtitle">View and manage all registered subscriptions.</p></div><button class="primary" onclick="showPage('add')">＋ Add subscription</button></div>
+          <div class="panel">
+            <div class="toolbar">
+              <input id="subscription-search" class="field-control search" placeholder="Search name or owner..." oninput="renderSubscriptions()">
+              <select id="cycle-filter" class="field-control" onchange="renderSubscriptions()"><option value="">All billing cycles</option><option value="monthly">Monthly</option><option value="annual">Annual</option></select>
+              <button class="secondary" onclick="exportCSV()">Export CSV ↓</button>
+            </div>
+            <div id="subscription-table" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="page-add" class="page hidden">
+          <div class="page-head"><div><h1 id="form-title">Add subscription</h1><p class="subtitle">Enter the subscription details below.</p></div></div>
+          <div class="panel">
+            <div id="form-message"></div>
+            <form id="subscription-form">
+              <input type="hidden" id="edit-id">
+              <div class="form-grid">
+                <div class="form-group"><label for="name">Subscription name *</label><input id="name" maxlength="70" placeholder="e.g. Microsoft 365" required></div>
+                <div class="form-group"><label for="owner">Owner *</label><input id="owner" maxlength="70" placeholder="e.g. Student Council" required></div>
+                <div class="form-group"><label for="cost">Cost (₹) *</label><input id="cost" type="number" min="0.01" step="0.01" placeholder="e.g. 499" required></div>
+                <div class="form-group"><label for="cycle">Billing cycle *</label><select id="cycle" required><option value="">Select billing cycle</option><option value="monthly">Monthly</option><option value="annual">Annual</option></select></div>
+                <div class="form-group full"><label for="renewal">Next renewal date *</label><input id="renewal" type="date" required><span class="hint">Use the date of the next expected payment. Dates must be valid.</span></div>
+              </div>
+              <div class="form-actions"><button class="primary" type="submit" id="save-btn">Save subscription</button><button class="secondary" type="button" onclick="resetForm();showPage('subscriptions')">Cancel</button></div>
+            </form>
+          </div>
+        </section>
+
+        <section id="page-renewals" class="page hidden">
+          <div class="page-head"><div><h1>Renewal calendar</h1><p class="subtitle">Find subscriptions that need attention.</p></div><button class="secondary" onclick="exportCSV()">Export calendar ↓</button></div>
+          <div class="panel">
+            <div class="toolbar">
+              <label style="align-self:center" for="reminder-days">Show renewals within</label>
+              <input id="reminder-days" class="field-control" type="number" min="0" max="3650" value="30" style="width:85px" onchange="renderRenewals()">
+              <span class="small-muted" style="align-self:center">days</span>
+            </div>
+            <div id="renewal-results"></div>
+          </div>
+        </section>
+
+        <section id="page-reports" class="page hidden">
+          <div class="page-head"><div><h1>Spending reports</h1><p class="subtitle">Understand monthly and annual subscription expenses.</p></div></div>
+          <div class="report-grid">
+            <div class="panel"><div class="small-muted">Total monthly equivalent</div><div class="report-number" id="report-monthly">₹0.00</div><div class="hint">Annual subscriptions are divided by 12.</div></div>
+            <div class="panel"><div class="small-muted">Total annualized cost</div><div class="report-number" id="report-annual">₹0.00</div><div class="hint">Monthly subscriptions are multiplied by 12.</div></div>
+          </div>
+          <div class="panel"><div class="panel-head"><h2>Cost by subscription</h2></div><div id="cost-breakdown"></div></div>
+        </section>
+
+        <section id="page-duplicates" class="page hidden">
+          <div class="page-head"><div><h1>Duplicate checker</h1><p class="subtitle">Duplicate means the same subscription name and the same owner.</p></div></div>
+          <div class="panel"><div id="duplicate-results"></div></div>
+        </section>
+      </main>
+    </div>
+    <div class="footer">Subscription Renewal and Reminder Tracker · Student Project Prototype</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "subscriptionTrackerRecords_v1";
+    let subscriptions = loadSubscriptions();
+
+    function loadSubscriptions() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [];
+      } catch (error) {
+        return [];
+      }
+    }
+    function saveSubscriptions() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(subscriptions));
+    }
+    function money(value) {
+      return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(value || 0);
+    }
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+      })[ch]);
+    }
+    function parseDate(value) {
+      const parts = value.split("-").map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      if (d.getFullYear() !== parts[0] || d.getMonth() !== parts[1] - 1 || d.getDate() !== parts[2]) return null;
+      d.setHours(0,0,0,0);
+      return d;
+    }
+    function todayLocal() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+    function dayDifference(dateString) {
+      const d = parseDate(dateString);
+      return Math.round((d - todayLocal()) / 86400000);
+    }
+    function monthlyCost(s) {
+      return s.cycle === "monthly" ? Number(s.cost) : Number(s.cost) / 12;
+    }
+    function annualCost(s) {
+      return s.cycle === "monthly" ? Number(s.cost) * 12 : Number(s.cost);
+    }
+    function showPage(page) {
+      document.querySelectorAll(".page").forEach(el => el.classList.add("hidden"));
+      document.getElementById("page-" + page).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.page === page));
+      if (page === "dashboard") renderDashboard();
+      if (page === "subscriptions") renderSubscriptions();
+      if (page === "renewals") renderRenewals();
+      if (page === "reports") renderReports();
+      if (page === "duplicates") renderDuplicates();
+      if (page === "add") document.getElementById("name").focus();
+    }
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => showPage(btn.dataset.page)));
+
+    function statusFor(dateString) {
+      const diff = dayDifference(dateString);
+      if (diff < 0) return { text: `Overdue by ${Math.abs(diff)} day(s)`, cls: "today" };
+      if (diff === 0) return { text: "Due today", cls: "today" };
+      if (diff === 1) return { text: "Tomorrow", cls: "soon" };
+      return { text: `In ${diff} days`, cls: "soon" };
+    }
+    function renewalCard(s) {
+      const status = statusFor(s.renewal);
+      return `<div class="renewal-item"><div><div class="renewal-name">${escapeHTML(s.name)}</div><div class="renewal-meta">${escapeHTML(s.owner)} · ${money(s.cost)} / ${s.cycle}</div><div class="renewal-meta">Renewal: ${escapeHTML(s.renewal)}</div></div><span class="pill ${status.cls}">${status.text}</span></div>`;
+    }
+    function tableHTML(records) {
+      if (!records.length) return '<div class="empty">No subscriptions found. Add your first subscription to get started.</div>';
+      return `<table><thead><tr><th>Subscription</th><th>Cost</th><th>Billing</th><th>Monthly equivalent</th><th>Renewal date</th><th>Actions</th></tr></thead><tbody>${records.map(s => `
+        <tr><td><div class="sub-name">${escapeHTML(s.name)}</div><div class="sub-owner">Owner: ${escapeHTML(s.owner)}</div></td>
+        <td>${money(s.cost)}</td><td>${s.cycle === "monthly" ? "Monthly" : "Annual"}</td>
+        <td>${money(monthlyCost(s))}</td><td>${escapeHTML(s.renewal)}</td>
+        <td><div class="actions"><button class="text-btn" onclick="editSubscription('${s.id}')">Edit</button><button class="danger" onclick="deleteSubscription('${s.id}')">Delete</button></div></td></tr>`).join("")}</tbody></table>`;
+    }
+    function renderDashboard() {
+      const totalMonthly = subscriptions.reduce((sum,s) => sum + monthlyCost(s), 0);
+      const totalAnnual = subscriptions.reduce((sum,s) => sum + annualCost(s), 0);
+      const upcoming = subscriptions.filter(s => dayDifference(s.renewal) >= 0 && dayDifference(s.renewal) <= 30);
+      document.getElementById("stat-total").textContent = subscriptions.length;
+      document.getElementById("stat-monthly").textContent = money(totalMonthly);
+      document.getElementById("stat-annual").textContent = money(totalAnnual);
+      document.getElementById("stat-upcoming").textContent = upcoming.length;
+      const next = subscriptions.filter(s => dayDifference(s.renewal) >= 0).sort((a,b) => a.renewal.localeCompare(b.renewal)).slice(0,4);
+      document.getElementById("dashboard-renewals").innerHTML = next.length ? next.map(renewalCard).join("") : '<div class="empty">No upcoming renewals. You are all caught up!</div>';
+      const recent = [...subscriptions].slice(-5).reverse();
+      document.getElementById("dashboard-recent").innerHTML = tableHTML(recent);
+    }
+    function renderSubscriptions() {
+      const q = document.getElementById("subscription-search").value.trim().toLowerCase();
+      const cycle = document.getElementById("cycle-filter").value;
+      const filtered = subscriptions.filter(s => (s.name.toLowerCase().includes(q) || s.owner.toLowerCase().includes(q)) && (!cycle || s.cycle === cycle));
+      document.getElementById("subscription-table").innerHTML = tableHTML(filtered);
+    }
+    function renderRenewals() {
+      const daysInput = document.getElementById("reminder-days");
+      let days = Number(daysInput.value);
+      if (!Number.isInteger(days) || days < 0 || days > 3650) {
+        document.getElementById("renewal-results").innerHTML = '<div class="alert error">Enter a whole number between 0 and 3650.</div>';
+        return;
+      }
+      const overdue = subscriptions.filter(s => dayDifference(s.renewal) < 0).sort((a,b) => a.renewal.localeCompare(b.renewal));
+      const upcoming = subscriptions.filter(s => dayDifference(s.renewal) >= 0 && dayDifference(s.renewal) <= days).sort((a,b) => a.renewal.localeCompare(b.renewal));
+      let html = "";
+      if (overdue.length) html += `<div class="alert warning"><strong>${overdue.length} overdue subscription(s).</strong> These dates have already passed. Update the next renewal date after checking the payment status.</div><h2 style="margin:15px 0 10px">Overdue</h2><div class="renewal-list">${overdue.map(renewalCard).join("")}</div>`;
+      html += `<h2 style="margin:18px 0 10px">Upcoming within ${days} day(s)</h2>`;
+      html += upcoming.length ? `<div class="renewal-list">${upcoming.map(renewalCard).join("")}</div>` : '<div class="empty">No renewals in this period.</div>';
+      document.getElementById("renewal-results").innerHTML = html;
+    }
+    function renderReports() {
+      const m = subscriptions.reduce((sum,s) => sum + monthlyCost(s), 0);
+      const a = subscriptions.reduce((sum,s) => sum + annualCost(s), 0);
+      document.getElementById("report-monthly").textContent = money(m);
+      document.getElementById("report-annual").textContent = money(a);
+      const max = Math.max(1, ...subscriptions.map(s => annualCost(s)));
+      document.getElementById("cost-breakdown").innerHTML = subscriptions.length ? subscriptions.map(s => `
+        <div class="bar-row"><div class="bar-label"><span>${escapeHTML(s.name)} <span class="small-muted">(${escapeHTML(s.owner)})</span></span><strong>${money(annualCost(s))}/yr</strong></div><div class="bar-bg"><div class="bar-fill" style="width:${Math.max(2, annualCost(s)/max*100)}%"></div></div></div>`).join("") : '<div class="empty">Add subscriptions to see your spending report.</div>';
+    }
+    function duplicateGroups() {
+      const groups = {};
+      subscriptions.forEach(s => {
+        const key = s.name.trim().toLocaleLowerCase() + "||" + s.owner.trim().toLocaleLowerCase();
+        (groups[key] ||= []).push(s);
+      });
+      return Object.values(groups).filter(group => group.length > 1);
+    }
+    function renderDuplicates() {
+      const groups = duplicateGroups();
+      document.getElementById("duplicate-results").innerHTML = groups.length
+        ? `<div class="alert warning">Found ${groups.length} possible duplicate group(s). Same names with different owners are treated as separate subscriptions.</div>` + groups.map(g => `<div class="renewal-item" style="margin:10px 0"><div><div class="renewal-name">${escapeHTML(g[0].name)}</div><div class="renewal-meta">Owner: ${escapeHTML(g[0].owner)} · ${g.length} matching records</div></div><span class="pill soon">Possible duplicate</span></div>`).join("")
+        : '<div class="empty">✓ No duplicate subscriptions found.</div>';
+    }
+    function resetForm() {
+      document.getElementById("subscription-form").reset();
+      document.getElementById("edit-id").value = "";
+      document.getElementById("form-title").textContent = "Add subscription";
+      document.getElementById("save-btn").textContent = "Save subscription";
+      document.getElementById("form-message").innerHTML = "";
+    }
+    function editSubscription(id) {
+      const s = subscriptions.find(item => item.id === id);
+      if (!s) return;
+      showPage("add");
+      document.getElementById("edit-id").value = s.id;
+      document.getElementById("name").value = s.name;
+      document.getElementById("owner").value = s.owner;
+      document.getElementById("cost").value = s.cost;
+      document.getElementById("cycle").value = s.cycle;
+      document.getElementById("renewal").value = s.renewal;
+      document.getElementById("form-title").textContent = "Edit subscription";
+      document.getElementById("save-btn").textContent = "Update subscription";
+    }
+    function deleteSubscription(id) {
+      const s = subscriptions.find(item => item.id === id);
+      if (!s || !confirm(`Delete "${s.name}" for ${s.owner}?`)) return;
+      subscriptions = subscriptions.filter(item => item.id !== id);
+      saveSubscriptions();
+      renderSubscriptions(); renderDashboard();
+    }
+    document.getElementById("subscription-form").addEventListener("submit", function(event) {
+      event.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const owner = document.getElementById("owner").value.trim();
+      const costText = document.getElementById("cost").value;
+      const cost = Number(costText);
+      const cycle = document.getElementById("cycle").value;
+      const renewal = document.getElementById("renewal").value;
+      const editId = document.getElementById("edit-id").value;
+      const message = document.getElementById("form-message");
+      if (!name || !owner || costText.trim() === "" || !cycle || !renewal) {
+        message.innerHTML = '<div class="alert error">Please complete all required fields.</div>'; return;
+      }
+      if (!Number.isFinite(cost) || cost <= 0) {
+        message.innerHTML = '<div class="alert error">Cost must be a valid number greater than zero.</div>'; return;
+      }
+      if (!["monthly","annual"].includes(cycle)) {
+        message.innerHTML = '<div class="alert error">Choose monthly or annual billing.</div>'; return;
+      }
+      if (!parseDate(renewal)) {
+        message.innerHTML = '<div class="alert error">Invalid date. Please select a valid renewal date.</div>'; return;
+      }
+      const duplicate = subscriptions.find(s => s.id !== editId && s.name.trim().toLowerCase() === name.toLowerCase() && s.owner.trim().toLowerCase() === owner.toLowerCase());
+      if (duplicate && !confirm("A subscription with this name and owner already exists. Save another record anyway?")) return;
+      const record = { id: editId || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), name, owner, cost, cycle, renewal };
+      if (editId) subscriptions = subscriptions.map(s => s.id === editId ? record : s);
+      else subscriptions.push(record);
+      saveSubscriptions();
+      resetForm();
+      showPage("subscriptions");
+    });
+    function exportCSV() {
+      if (!subscriptions.length) { alert("There are no subscriptions to export."); return; }
+      const rows = [["Subscription Name","Owner","Cost (INR)","Billing Cycle","Renewal Date","Monthly Equivalent (INR)","Annualized Cost (INR)"]];
+      [...subscriptions].sort((a,b) => a.renewal.localeCompare(b.renewal)).forEach(s => {
+        rows.push([s.name,s.owner,s.cost,s.cycle,s.renewal,monthlyCost(s).toFixed(2),annualCost(s).toFixed(2)]);
+      });
+      const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+      const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8;"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url; link.download = "renewal_calendar.csv";
+      document.body.appendChild(link); link.click(); link.remove();
+      URL.revokeObjectURL(url);
+    }
+    renderDashboard();
+  </script>
+</body>
+</html>

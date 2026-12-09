@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscription Renewal and Reminder Tracker</title>
+<style>
+:root{--blue:#3157c8;--navy:#172554;--bg:#f5f7fb;--white:#fff;--text:#202938;--muted:#687386;--border:#e5e9f1;--green:#16845b;--greenbg:#e9f7f0;--orange:#a85b08;--orangebg:#fff4df;--red:#b42318;--redbg:#fff0ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}button,input,select{font:inherit}button{cursor:pointer}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:11px;font-size:18px;font-weight:700;color:var(--navy)}.mark{width:36px;height:36px;border-radius:10px;background:var(--blue);color:white;display:grid;place-items:center;font-size:20px}.topnote{font-size:13px;color:var(--muted)}
+.layout{max-width:1180px;margin:28px auto;padding:0 22px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:25px}.sidebar,.panel,.stat{background:#fff;border:1px solid var(--border);border-radius:13px;box-shadow:0 5px 20px rgba(24,39,75,.05)}
+.sidebar{padding:13px;height:max-content}.nav-label{font-size:11px;font-weight:700;color:#98a1b1;text-transform:uppercase;letter-spacing:.08em;padding:10px}.nav-btn{display:block;width:100%;text-align:left;border:0;background:transparent;color:#596477;padding:11px 12px;border-radius:9px;font-size:14px;margin:2px 0}.nav-btn:hover,.nav-btn.active{background:#edf2ff;color:var(--blue);font-weight:700}
+main{min-width:0}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin:2px 0 22px}h1{font-size:25px;color:var(--navy);margin:0 0 7px}.subtitle{font-size:14px;color:var(--muted);margin:0;line-height:1.5}h2{font-size:16px;color:var(--navy);margin:0}
+.primary{background:var(--blue);color:white;border:0;border-radius:8px;padding:11px 15px;font-size:13px;font-weight:700}.primary:hover{background:#2447b1}.secondary{background:#fff;color:#344054;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600}.danger{color:var(--red);border:1px solid #f2c9c5;background:#fff;border-radius:7px;padding:7px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat{padding:16px}.stat-label{font-size:12px;color:var(--muted);margin-bottom:10px}.stat-value{font-size:24px;font-weight:700;color:var(--navy)}.stat-foot{font-size:11px;color:#8a94a5;margin-top:7px}
+.panel{padding:18px;margin-bottom:17px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.small-muted{font-size:12px;color:var(--muted)}.text-btn{border:0;background:transparent;color:var(--blue);font-size:12px;font-weight:700;padding:5px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}.control{border:1px solid var(--border);background:#fff;border-radius:8px;padding:10px 11px;color:var(--text);font-size:13px}.search{min-width:200px;flex:1}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th{text-align:left;color:#7a8495;font-size:11px;text-transform:uppercase;padding:11px 9px;border-bottom:1px solid var(--border)}td{padding:12px 9px;border-bottom:1px solid #edf0f5;font-size:13px;vertical-align:middle}tr:last-child td{border-bottom:0}.name{font-weight:700;color:#26334a}.owner{font-size:11px;color:var(--muted);margin-top:4px}.actions{display:flex;gap:6px}
+.renewal-list{display:grid;gap:10px}.renewal-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:9px}.renewal-name{font-size:13px;font-weight:700;margin-bottom:4px}.renewal-meta{font-size:12px;color:var(--muted);margin-top:3px}.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}.pill.soon{background:var(--orangebg);color:var(--orange)}.pill.today{background:var(--redbg);color:var(--red)}.pill.ok{background:var(--greenbg);color:var(--green)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.form-group{display:flex;flex-direction:column;gap:7px}.form-group.full{grid-column:1/-1}label{font-size:12px;font-weight:700;color:#485467}input,select{width:100%;border:1px solid #dce2ec;border-radius:8px;padding:11px 12px;outline:none;background:#fff;color:var(--text)}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(49,87,200,.1)}.hint{font-size:11px;color:var(--muted);line-height:1.5}.form-actions{display:flex;gap:9px;margin-top:19px}
+.empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:13px}.alert{padding:11px 13px;border-radius:8px;font-size:12px;line-height:1.5;margin-bottom:13px}.alert.info{background:#edf2ff;color:#2947a0}.alert.warning{background:var(--orangebg);color:var(--orange)}.alert.error{background:var(--redbg);color:var(--red)}
+.owner-card{border:1px solid var(--border);border-radius:9px;padding:13px;margin:10px 0}.owner-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px}.owner-title{font-weight:700;font-size:13px}.owner-total{font-size:14px;font-weight:700;color:var(--navy)}.owner-detail{font-size:11px;color:var(--muted);line-height:1.6}.bar{height:7px;background:#edf0f5;border-radius:20px;overflow:hidden;margin-top:8px}.bar>div{height:100%;background:var(--blue)}
+.hidden{display:none!important}.footer{text-align:center;color:#98a1b1;font-size:11px;padding:18px}
+@media(max-width:850px){.layout{grid-template-columns:1fr;margin:18px auto}.sidebar{display:flex;overflow-x:auto;gap:4px;padding:8px}.nav-label{display:none}.nav-btn{white-space:nowrap;width:auto}}
+@media(max-width:560px){.topbar{padding:14px 18px}.topnote{display:none}.layout{padding:0 13px;gap:14px}.page-head{flex-direction:column}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px}.stat-value{font-size:20px}.panel{padding:14px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.renewal-item{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand"><div class="mark">↻</div>Subscription Tracker</div><div class="topnote">Manage renewals. Control spending.</div></header>
+<div class="layout">
+<aside class="sidebar">
+ <div class="nav-label">Workspace</div>
+ <button class="nav-btn active" data-page="dashboard">▦ &nbsp;Dashboard</button>
+ <button class="nav-btn" data-page="subscriptions">▤ &nbsp;Subscriptions</button>
+ <button class="nav-btn" data-page="add">＋ &nbsp;Add subscription</button>
+ <button class="nav-btn" data-page="renewals">▣ &nbsp;Renewal calendar</button>
+ <button class="nav-btn" data-page="reports">▥ &nbsp;Owner spending</button>
+ <button class="nav-btn" data-page="duplicates">⧉ &nbsp;Duplicate checker</button>
+</aside>
+<main>
+<section id="page-dashboard" class="page">
+ <div class="page-head"><div><h1>Dashboard</h1><p class="subtitle">A quick overview of your organization's subscriptions.</p></div><button class="primary" onclick="showPage('add')">＋ Add subscription</button></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-label">Total subscriptions</div><div class="stat-value" id="stat-total">0</div><div class="stat-foot">Registered records</div></div>
+  <div class="stat"><div class="stat-label">Monthly equivalent</div><div class="stat-value" id="stat-monthly">₹0.00</div><div class="stat-foot">All billing cycles normalized</div></div>
+  <div class="stat"><div class="stat-label">Annualized cost</div><div class="stat-value" id="stat-annual">₹0.00</div><div class="stat-foot">Estimated yearly spend</div></div>
+  <div class="stat"><div class="stat-label">Renewals in 30 days</div><div class="stat-value" id="stat-upcoming">0</div><div class="stat-foot">From next renewal dates</div></div>
+ </div>
+ <div class="panel"><div class="panel-head"><h2>Upcoming renewals</h2><button class="text-btn" onclick="showPage('renewals')">View calendar →</button></div><div id="dashboard-renewals" class="renewal-list"></div></div>
+ <div class="panel"><div class="panel-head"><h2>Monthly cost by owner</h2><button class="text-btn" onclick="showPage('reports')">View report →</button></div><div id="dashboard-owners"></div></div>
+</section>
+
+<section id="page-subscriptions" class="page hidden">
+ <div class="page-head"><div><h1>Subscriptions</h1><p class="subtitle">View and manage all registered subscriptions.</p></div><button class="primary" onclick="showPage('add')">＋ Add subscription</button></div>
+ <div class="panel"><div class="toolbar"><input id="search" class="control search" placeholder="Search subscription or owner..." oninput="renderSubscriptions()"><select id="cycle-filter" class="control" onchange="renderSubscriptions()"><option value="">All cycles</option><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select><button class="secondary" onclick="exportCSV()">Export CSV ↓</button></div><div id="subscription-table" class="table-wrap"></div></div>
+</section>
+
+<section id="page-add" class="page hidden">
+ <div class="page-head"><div><h1 id="form-title">Add subscription</h1><p class="subtitle">Enter subscription and renewal details.</p></div></div>
+ <div class="panel"><div id="form-message"></div>
+ <form id="subscription-form">
+  <input type="hidden" id="edit-id">
+  <div class="form-grid">
+   <div class="form-group"><label for="name">Subscription name *</label><input id="name" maxlength="70" placeholder="e.g. Microsoft 365" required></div>
+   <div class="form-group"><label for="owner">Owner *</label><input id="owner" maxlength="70" placeholder="e.g. Student Council" required></div>
+   <div class="form-group"><label for="cost">Billing amount (₹) *</label><input id="cost" type="number" min="0.01" step="0.01" placeholder="e.g. 499" required></div>
+   <div class="form-group"><label for="cycle">Billing cycle *</label><select id="cycle" required><option value="">Select cycle</option><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select></div>
+   <div class="form-group full"><label for="renewal">Last / next scheduled renewal date *</label><input id="renewal" type="date" required><span class="hint">If this date is in the past, the website advances it by the selected billing cycle until it reaches the next upcoming renewal. A date due today stays due today.</span></div>
+  </div>
+  <div class="form-actions"><button class="primary" type="submit" id="save-btn">Save subscription</button><button class="secondary" type="button" onclick="resetForm();showPage('subscriptions')">Cancel</button></div>
+ </form></div>
+</section>
+
+<section id="page-renewals" class="page hidden">
+ <div class="page-head"><div><h1>Renewal calendar</h1><p class="subtitle">View overdue and upcoming subscription renewals.</p></div><button class="secondary" onclick="exportCSV()">Export calendar ↓</button></div>
+ <div class="panel"><div class="toolbar"><label style="align-self:center" for="reminder-days">Show upcoming within</label><input id="reminder-days" class="control" type="number" min="0" max="3650" value="30" style="width:85px" onchange="renderRenewals()"><span class="small-muted" style="align-self:center">days</span></div><div id="renewal-results"></div></div>
+</section>
+
+<section id="page-reports" class="page hidden">
+ <div class="page-head"><div><h1>Owner-wise spending</h1><p class="subtitle">Monthly equivalent subscription costs grouped by owner.</p></div></div>
+ <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><div class="stat-label">Total monthly equivalent</div><div class="stat-value" id="report-monthly">₹0.00</div></div><div class="stat"><div class="stat-label">Total annualized cost</div><div class="stat-value" id="report-annual">₹0.00</div></div></div>
+ <div class="panel"><div class="panel-head"><h2>Monthly cost grouped by owner</h2></div><div id="owner-report"></div></div>
+</section>
+
+<section id="page-duplicates" class="page hidden">
+ <div class="page-head"><div><h1>Duplicate checker</h1><p class="subtitle">Names are compared without case or extra-spacing differences. Different owners remain separate.</p></div></div>
+ <div class="panel"><div id="duplicate-results"></div></div>
+</section>
+</main></div>
+<div class="footer">Subscription Renewal and Reminder Tracker · Student Project Prototype</div>
+
+<script>
+const STORAGE_KEY="subscriptionTrackerRecords_v2";
+let subscriptions=loadSubscriptions();
+
+function loadSubscriptions(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(data)?data:[]}catch(e){return[]}}
+function saveSubscriptions(){localStorage.setItem(STORAGE_KEY,JSON.stringify(subscriptions))}
+function money(v){return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(v||0)}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function normalizeName(v){return String(v).trim().toLocaleLowerCase().replace(/\s+/g," ")}
+function normalizeOwner(v){return String(v).trim().toLocaleLowerCase().replace(/\s+/g," ")}
+function parseDate(value){const p=value.split("-").map(Number);if(p.length!==3)return null;const d=new Date(p[0],p[1]-1,p[2]);if(d.getFullYear()!==p[0]||d.getMonth()!==p[1]-1||d.getDate()!==p[2])return null;d.setHours(0,0,0,0);return d}
+function todayLocal(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
+function dateString(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function addMonthsClamped(date,months){const day=date.getDate();const target=new Date(date.getFullYear(),date.getMonth()+months,1);const lastDay=new Date(target.getFullYear(),target.getMonth()+1,0).getDate();target.setDate(Math.min(day,lastDay));target.setHours(0,0,0,0);return target}
+function cycleMonths(cycle){return cycle==="monthly"?1:cycle==="quarterly"?3:12}
+function computeNextRenewal(dateValue,cycle){
+ let d=parseDate(dateValue);if(!d)return null;
+ const today=todayLocal(),step=cycleMonths(cycle);let advanced=0;
+ while(d<today && advanced<1200){d=addMonthsClamped(d,step);advanced++}
+ return {date:dateString(d),advanced};
+}
+function monthlyCost(s){return Number(s.cost)/cycleMonths(s.cycle)}
+function annualCost(s){return monthlyCost(s)*12}
+function dayDifference(value){return Math.round((parseDate(value)-todayLocal())/86400000)}
+function showPage(page){
+ document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+ document.getElementById("page-"+page).classList.remove("hidden");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(page==="dashboard")renderDashboard();if(page==="subscriptions")renderSubscriptions();if(page==="renewals")renderRenewals();if(page==="reports")renderReports();if(page==="duplicates")renderDuplicates();
+}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function status(s){const n=dayDifference(s.renewal);if(n<0)return{label:`Overdue by ${-n} days`,cls:"today"};if(n===0)return{label:"Due today",cls:"today"};if(n===1)return{label:"Tomorrow",cls:"soon"};return{label:`In ${n} days`,cls:"soon"}}
+function renewalCard(s){const st=status(s);return `<div class="renewal-item"><div><div class="renewal-name">${escapeHTML(s.name)}</div><div class="renewal-meta">${escapeHTML(s.owner)} · ${money(s.cost)} / ${s.cycle}</div><div class="renewal-meta">Next renewal: ${escapeHTML(s.renewal)}</div></div><span class="pill ${st.cls}">${st.label}</span></div>`}
+function tableHTML(records){
+ if(!records.length)return '<div class="empty">No subscriptions found. Add your first subscription to get started.</div>';
+ return `<table><thead><tr><th>Subscription / Owner</th><th>Billing amount</th><th>Cycle</th><th>Monthly equivalent</th><th>Next renewal</th><th>Actions</th></tr></thead><tbody>${records.map(s=>`<tr><td><div class="name">${escapeHTML(s.name)}</div><div class="owner">Owner: ${escapeHTML(s.owner)}</div></td><td>${money(s.cost)}</td><td>${s.cycle[0].toUpperCase()+s.cycle.slice(1)}</td><td>${money(monthlyCost(s))}</td><td>${escapeHTML(s.renewal)}</td><td><div class="actions"><button class="text-btn" onclick="editSubscription('${s.id}')">Edit</button><button class="danger" onclick="deleteSubscription('${s.id}')">Delete</button></div></td></tr>`).join("")}</tbody></table>`
+}
+function ownerTotals(){
+ const groups={};subscriptions.forEach(s=>{const key=normalizeOwner(s.owner);if(!groups[key])groups[key]={owner:s.owner.trim(),monthly:0,items:[]};groups[key].monthly+=monthlyCost(s);groups[key].items.push(s)});
+ return Object.values(groups).sort((a,b)=>a.owner.localeCompare(b.owner));
+}
+function ownerHTML(){
+ const groups=ownerTotals(),max=Math.max(1,...groups.map(g=>g.monthly));
+ if(!groups.length)return '<div class="empty">No owner spending to display yet.</div>';
+ return groups.map(g=>`<div class="owner-card"><div class="owner-head"><div class="owner-title">${escapeHTML(g.owner)}</div><div class="owner-total">${money(g.monthly)} / month</div></div><div class="owner-detail">${g.items.map(s=>`${escapeHTML(s.name)} (${s.cycle}: ${money(s.cost)})`).join(" · ")}</div><div class="bar"><div style="width:${Math.max(2,g.monthly/max*100)}%"></div></div></div>`).join("");
+}
+function renderDashboard(){
+ const m=subscriptions.reduce((a,s)=>a+monthlyCost(s),0),y=subscriptions.reduce((a,s)=>a+annualCost(s),0);
+ document.getElementById("stat-total").textContent=subscriptions.length;document.getElementById("stat-monthly").textContent=money(m);document.getElementById("stat-annual").textContent=money(y);
+ document.getElementById("stat-upcoming").textContent=subscriptions.filter(s=>dayDifference(s.renewal)>=0&&dayDifference(s.renewal)<=30).length;
+ const next=subscriptions.filter(s=>dayDifference(s.renewal)>=0).sort((a,b)=>a.renewal.localeCompare(b.renewal)).slice(0,4);
+ document.getElementById("dashboard-renewals").innerHTML=next.length?next.map(renewalCard).join(""):'<div class="empty">No upcoming renewals.</div>';
+ document.getElementById("dashboard-owners").innerHTML=ownerHTML();
+}
+function renderSubscriptions(){
+ const q=normalizeName(document.getElementById("search").value),cycle=document.getElementById("cycle-filter").value;
+ const rows=subscriptions.filter(s=>(normalizeName(s.name).includes(q)||normalizeName(s.owner).includes(q))&&(!cycle||s.cycle===cycle));
+ document.getElementById("subscription-table").innerHTML=tableHTML(rows);
+}
+function renderRenewals(){
+ const input=document.getElementById("reminder-days"),days=Number(input.value),out=document.getElementById("renewal-results");
+ if(!Number.isInteger(days)||days<0||days>3650){out.innerHTML='<div class="alert error">Enter a whole number between 0 and 3650.</div>';return}
+ const overdue=subscriptions.filter(s=>dayDifference(s.renewal)<0).sort((a,b)=>a.renewal.localeCompare(b.renewal));
+ const upcoming=subscriptions.filter(s=>dayDifference(s.renewal)>=0&&dayDifference(s.renewal)<=days).sort((a,b)=>a.renewal.localeCompare(b.renewal));
+ let html=overdue.length?`<div class="alert warning">${overdue.length} overdue renewal(s). Review and update their dates if needed.</div><h2 style="margin:15px 0 10px">Overdue</h2><div class="renewal-list">${overdue.map(renewalCard).join("")}</div>`:"";
+ html+=`<h2 style="margin:18px 0 10px">Upcoming within ${days} day(s)</h2>`+(upcoming.length?`<div class="renewal-list">${upcoming.map(renewalCard).join("")}</div>`:'<div class="empty">No renewals in this period.</div>');
+ out.innerHTML=html;
+}
+function renderReports(){
+ const m=subscriptions.reduce((a,s)=>a+monthlyCost(s),0),y=subscriptions.reduce((a,s)=>a+annualCost(s),0);
+ document.getElementById("report-monthly").textContent=money(m);document.getElementById("report-annual").textContent=money(y);
+ document.getElementById("owner-report").innerHTML=ownerHTML();
+}
+function duplicateGroups(){
+ const groups={};subscriptions.forEach(s=>{const key=normalizeName(s.name)+"||"+normalizeOwner(s.owner);(groups[key] ||= []).push(s)});
+ return Object.values(groups).filter(g=>g.length>1);
+}
+function renderDuplicates(){
+ const groups=duplicateGroups();document.getElementById("duplicate-results").innerHTML=groups.length?
+ `<div class="alert warning">Found ${groups.length} duplicate group(s). Name comparison ignores case and repeated spaces; owners are compared separately.</div>`+
+ groups.map(g=>`<div class="renewal-item" style="margin:10px 0"><div><div class="renewal-name">${escapeHTML(g[0].name)}</div><div class="renewal-meta">Owner: ${escapeHTML(g[0].owner)} · ${g.length} matching records</div></div><span class="pill soon">Possible duplicate</span></div>`).join(""):'<div class="empty">✓ No duplicate subscriptions found.</div>';
+}
+function resetForm(){document.getElementById("subscription-form").reset();document.getElementById("edit-id").value="";document.getElementById("form-title").textContent="Add subscription";document.getElementById("save-btn").textContent="Save subscription";document.getElementById("form-message").innerHTML=""}
+function editSubscription(id){
+ const s=subscriptions.find(x=>x.id===id);if(!s)return;showPage("add");
+ document.getElementById("edit-id").value=s.id;document.getElementById("name").value=s.name;document.getElementById("owner").value=s.owner;document.getElementById("cost").value=s.cost;document.getElementById("cycle").value=s.cycle;document.getElementById("renewal").value=s.renewal;
+ document.getElementById("form-title").textContent="Edit subscription";document.getElementById("save-btn").textContent="Update subscription";
+}
+function deleteSubscription(id){const s=subscriptions.find(x=>x.id===id);if(!s||!confirm(`Delete "${s.name}" for ${s.owner}?`))return;subscriptions=subscriptions.filter(x=>x.id!==id);saveSubscriptions();renderSubscriptions();renderDashboard()}
+document.getElementById("subscription-form").addEventListener("submit",e=>{
+ e.preventDefault();const name=document.getElementById("name").value.trim(),owner=document.getElementById("owner").value.trim(),costText=document.getElementById("cost").value,cost=Number(costText),cycle=document.getElementById("cycle").value,enteredDate=document.getElementById("renewal").value,editId=document.getElementById("edit-id").value,msg=document.getElementById("form-message");
+ if(!name||!owner||costText.trim()===""||!cycle||!enteredDate){msg.innerHTML='<div class="alert error">Please complete all required fields.</div>';return}
+ if(!Number.isFinite(cost)||cost<=0){msg.innerHTML='<div class="alert error">Cost must be greater than zero.</div>';return}
+ if(!["monthly","quarterly","annual"].includes(cycle)){msg.innerHTML='<div class="alert error">Select a valid billing cycle.</div>';return}
+ if(!parseDate(enteredDate)){msg.innerHTML='<div class="alert error">Please enter a valid date.</div>';return}
+ const duplicate=subscriptions.find(s=>s.id!==editId&&normalizeName(s.name)===normalizeName(name)&&normalizeOwner(s.owner)===normalizeOwner(owner));
+ if(duplicate&&!confirm("A subscription with this normalized name and owner already exists. Save another record anyway?"))return;
+ const next=computeNextRenewal(enteredDate,cycle);if(!next){msg.innerHTML='<div class="alert error">Unable to calculate renewal date.</div>';return}
+ const record={id:editId||(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name,owner,cost,cycle,renewal:next.date};
+ if(editId)subscriptions=subscriptions.map(s=>s.id===editId?record:s);else subscriptions.push(record);
+ saveSubscriptions();resetForm();showPage("subscriptions");
+ if(next.advanced>0)alert(`The entered date was in the past. Next renewal was advanced by ${next.advanced} billing cycle(s) to ${next.date}.`);
+});
+function exportCSV(){
+ if(!subscriptions.length){alert("There are no subscriptions to export.");return}
+ const rows=[["Subscription Name","Owner","Billing Amount (INR)","Billing Cycle","Next Renewal Date","Monthly Equivalent (INR)","Annualized Cost (INR)"]];
+ [...subscriptions].sort((a,b)=>a.renewal.localeCompare(b.renewal)).forEach(s=>rows.push([s.name,s.owner,s.cost,s.cycle,s.renewal,monthlyCost(s).toFixed(2),annualCost(s).toFixed(2)]));
+ const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n"),blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="subscription_renewal_calendar.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+renderDashboard();
+</script>a
+</body>
+</html>
